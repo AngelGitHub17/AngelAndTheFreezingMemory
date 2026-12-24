@@ -4,7 +4,7 @@ Demande de DidiKaria (24/12/2026). Comprise comme sur le jeu DS : **72 à 96 heu
 compteur de la sauvegarde (affiché sur « Continuer »). Objectif de travail : **84 heures**.
 
 ## Où on en est
-La démo est **une seule zone**. Durée estimée pour un joueur : 8 à 10 minutes. À vérifier avec le compteur.
+**2 zones sur 200** (0.5) : la forêt et le front, puis l'entrée du village. Durée réelle à mesurer avec le compteur.
 
 ## Le calcul (PROPOSITION)
 
@@ -19,7 +19,7 @@ La démo est **une seule zone**. Durée estimée pour un joueur : 8 à 10 minute
 Une zone de 24 minutes demande plus que la démo : exploration, une énigme propre au lieu, des combats variés,
 des personnages à qui parler et des secrets. On ne rallonge pas avec des ennemis à répéter.
 
-## Découpage (PROPOSITION : noms et ordre à valider)
+## Découpage (validé par DidiKaria le 24/12/2026)
 
 La présentation fixe deux parties et la fin ; le reste est à décider par DidiKaria.
 
@@ -27,7 +27,7 @@ La présentation fixe deux parties et la fin ; le reste est à décider par Didi
 |---|---|---|---|
 | 1. La neige | Forêt et front **(la démo est ici)** | 16 | 6 h 30 |
 | 1. La neige | Village abandonné | 20 | 8 h |
-| 1. La neige | Fleuve gelé | 18 | 7 h |
+| 1. La neige | Fleuve gelé — **Ghost rejoint le groupe à la fin** (premier quart, vers 21 h) | 18 | 7 h |
 | 1. La neige | Base de l'armée | 22 | 9 h |
 | 2. Stalingrad | Faubourgs en ruine | 20 | 8 h |
 | 2. Stalingrad | Usines | 22 | 9 h |
@@ -40,7 +40,7 @@ La présentation fixe deux parties et la fin ; le reste est à décider par Didi
 ## Ce qu'il faut construire avant de multiplier les zones
 1. ~~Sauvegarde et compteur de temps~~ : fait (0.4)
 2. ~~Changement de personnage et compagnon~~ : fait (0.4)
-3. **Plusieurs zones** : un fichier par zone, chargé au passage d'une porte. Aujourd'hui, le décor est unique.
+3. ~~Plusieurs zones~~ : fait (0.5), un fichier par zone (`romfs/zoneN.bin`)
 4. Objets, équipement, amélioration des pouvoirs, marchands (échanges et pièces)
 5. Personnages à qui parler et quêtes secondaires
 6. Conduite de véhicules (présentation)

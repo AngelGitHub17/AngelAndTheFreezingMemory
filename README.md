@@ -4,7 +4,7 @@ Jeu **Nintendo 3DS** (homebrew) en vraie 3D : aventure, combats et énigmes dans
 Guerre froide, aux portes de Stalingrad. Histoire et personnages imaginés par **DidiKaria** (NounoursCorp),
 dans le même univers que [Angel and The Life Broken](https://github.com/AngelGitHub17/AngelAndTheLifeBroken).
 
-> Projet en cours de développement — **démo 0.4**, textes provisoires.
+> Projet en cours de développement — **démo 0.5**, textes provisoires.
 
 ![Captures de la démo](conception/apercu.png)
 

@@ -15,8 +15,9 @@ Angel|0|Il faudrait de la chaleur. Beaucoup de chaleur.
 |0|La glace cède. La porte s'ouvre.
 [elior]
 |0|Un éclair vert. Quelqu'un se tient là, qui n'y était pas une seconde plus tôt.
-Elior|1|On parlera après. Derrière toi !
-Angel|0|...D'accord.
+Elior|0|Tu comptais t'amuser longtemps sans moi ?
+Angel|3|Elior ?! Comment tu m'as retrouvé ?
+Elior|1|Plus tard. Derrière toi !
 |0|Elior rejoint le combat ! Croix gauche / droite : changer de personnage. Croix haut : changer sa tenue.
 [lourd]
 Angel|1|Celui-là est plus gros que les autres...
@@ -25,3 +26,45 @@ Angel|1|Celui-là est plus gros que les autres...
 Angel|2|Pourquoi j'ai l'impression... de le connaître ?
 [fin]
 |0|[Ici viendra le premier flashback d'Angel. Il attend ton texte.]
+# ---------- Le village abandonné (PROPOSITION d'histoire)
+[village]
+|0|Le village de Tikhaïa.
+Angel|0|Personne. Pas une trace de pas.
+Elior|2|Les tables sont encore mises. Ils sont partis au milieu du repas.
+Angel|2|...Et cette cloche, qui la fait sonner ?
+[fermee]
+|0|La porte du village est fermée à clé.
+[vera1]
+|0|Une lampe est allumée. Une voix parle derrière la porte.
+Vera|2|Partez ! Tant que les cloches sonnent, les soldats reviennent !
+Elior|3|On ne vous veut aucun mal. Et si on les faisait taire ?
+Vera|0|...Alors répétez ce que l'église vous joue. Sans une fausse note.
+[cloches]
+|0|Le bourdon de l'église joue un air. Les quatre petites cloches lui répondent.
+Elior|0|Écoute bien, et regarde lesquelles bougent.
+[vague]
+Angel|1|On a de la visite !
+[sonneur]
+|0|Les cloches se taisent. Quelque chose de lourd descend du clocher.
+Elior|1|Je crois qu'on a énervé celui qui les faisait sonner.
+[silence]
+|0|Pour la première fois depuis longtemps, Tikhaïa est silencieuse.
+Elior|3|Allons voir la dame à la lampe.
+[vera2]
+Vera|0|Ils ont emmené tout le monde, de l'autre côté du fleuve. À la base.
+Vera|0|Les soldats cherchaient un document. Personne ici ne savait de quoi ils parlaient.
+Angel|3|Un document... Moi aussi, je le cherche.
+Vera|2|Toi... Tu es déjà venu ici.
+Angel|2|Non. Je m'en souviendrais.
+Vera|0|Prends la clé de la porte. Et ne traîne pas sur la glace.
+|0|Vie maximale augmentée !
+[vera3]
+Vera|0|La porte mène au fleuve. J'attendrai les miens ici.
+[eclat]
+|0|Un éclat de mémoire. Il est glacé, et pourtant il bat comme un coeur.
+[eclats]
+|0|Les cinq éclats se rassemblent. Une image apparaît une seconde : ce village, en plein été.
+Angel|2|...C'est quoi, ce souvenir ? Ce n'est pas le mien. Si ?
+|0|Vie maximale fortement augmentée !
+[sortie]
+|0|Au loin, le fleuve gelé. Et derrière, les lumières de la base.

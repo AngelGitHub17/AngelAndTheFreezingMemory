@@ -122,6 +122,14 @@ def visage2(yeux,pup,chev,sourc,froid=False):
     return im
 case("v_elior",visage2(((244,206,40,255),(48,190,92,255)),(40,36,14,255),(132,146,136,255),(92,106,96,255)))
 case("v_ghost",visage2(((250,196,30,255),)*2,(66,36,8,255),(224,226,236,255),(150,152,166,255),True))
+im=bruit(205,14,2,31); d=ImageDraw.Draw(im); c_=(190,16,26,255); d.line((8,4,23,19),fill=c_,width=4); d.line((23,4,8,19),fill=c_,width=4); case("s_croix",im)
+im=bruit(200,14,1,32); d=ImageDraw.Draw(im); d.rectangle((6,6,25,27),fill=(255,186,84,255)); d.rectangle((9,9,22,24),fill=(255,214,130,255)); d.line((15,6,15,27),fill=(110,70,50,255)); d.line((6,16,25,16),fill=(110,70,50,255)); d.rectangle((6,6,25,27),outline=(110,70,50,255)); case("f_lum",im)
+im=bruit(190,14,1,33); d=ImageDraw.Draw(im); d.rectangle((3,0,28,31),fill=(120,92,84,255))
+for x in range(3,29,6): d.line((x,0,x,31),fill=(66,44,44,255))
+d.rectangle((3,6,28,8),fill=(70,66,72,255)); d.rectangle((3,23,28,25),fill=(70,66,72,255)); d.rectangle((23,14,25,17),fill=(230,190,90,255)); case("porte",im)
+im=visage2(((120,150,176,255),)*2,(40,50,66,255),(150,40,52,255),(170,166,170,255),True); d=ImageDraw.Draw(im)
+for a_ in((4,22,8,24),(23,24,27,22),(6,7,12,6),(19,6,25,7)): d.line(a_,fill=(222,176,160,255))
+case("v_vera",im)
 atlas.save(R+"/gfx/atlas.png")
 # ---------------------------------------------------------------- maillages
 SK=(1,.87,.8); ROUGE=(.72,.09,.16); VIOLET=(.50,.20,.72); BORD=(.40,.05,.13); OR=(.90,.68,.25); NOIR=(.13,.10,.14)
@@ -324,6 +332,22 @@ c=M(); loft([(-.20,.225,.172,0,0),(0,.196,.142,0,0)],.45,"tissu",BN,bas=False,m=
 f=M(); boite(-.022,-.05,-.30,.022,.03,.16,"bois",(.36,.22,.16),f); boite(-.024,-.11,-.46,.024,.025,-.26,"bois",(.32,.19,.14),f); boite(-.013,.0,.14,.013,.026,.86,"metal",(.30,.29,.34),f); boite(-.02,.05,-.12,.02,.09,.16,"metal",(.22,.21,.25),f); boite(-.016,.054,.155,.016,.086,.165,"blanc",(1,.7,.2),f); boite(-.008,.02,-.05,.008,.055,.10,"metal",(.3,.3,.34),f)
 for z_ in(-.38,.05,.45): boite(-.026,-.06 if z_<.3 else -.005,z_,.026,.032,z_+.05,"tissu",(.80,.80,.85),f)
 MOD["fusil_g"]=f.contour(.012)
+# --- Vera, vieille habitante du village (PROPOSITION)
+t=loft([(-.06,.21,.17,0,0),(.14,.19,.15,0,0),(.38,.20,.14,0,0),(.52,.17,.11,0,0),(.58,.08,.07,0,0)],.5,"tissu",(.34,.24,.30))
+for s in(-1,1): boite(min(s*.02,s*.13),.06,.10,max(s*.02,s*.13),.50,.165,"tissu",(.52,.44,.42),t)
+loft([(.40,.225,.165,0,-.01),(.56,.15,.12,0,-.01)],.5,"tissu",(.60,.16,.20),m=t)
+h=loft([(0,.115,.105,0,.0),(.06,.165,.15,0,.01),(.24,.19,.175,0,0),(.40,.185,.17,0,0)],.5,"blanc",SK,face="v_vera")
+loft([(-.04,.16,.12,0,-.05),(.10,.205,.15,0,-.035),(.30,.222,.195,0,-.012),(.43,.18,.165,0,-.02),(.47,.09,.09,0,-.03)],.55,"tissu",(.62,.14,.18),m=h); pointe(h,(0,.02,-.17),(0,-.16,-.06),.10,(.62,.14,.18),"tissu")
+for i in range(4): pointe(h,(-.09+i*.06,.41,.15),(.01,-.07,.03),.035,(.80,.80,.84))
+perso("v_",SK,t,(.34,.24,.30),SK,(.2,.16,.2),(.12,.09,.10),(.52,.44,.42),h,1.02)
+c=M(); loft([(-.80,.30,.25,0,0),(-.70,.29,.24,0,0),(0,.20,.16,0,0)],.5,"tissu",(.28,.22,.32),bas=False,m=c); loft([(-.805,.303,.253,0,0),(-.72,.295,.246,0,0)],.5,"blanc",(.62,.14,.18),bas=False,m=c); MOD["v_pan"]=c.contour(.016)
+def cloche(R_,col,m=None):
+    m=m or M(); P_=[(0,1.0),(.10,.94),(.35,.66),(.75,.52),(1.0,.30)]
+    for (y0,r0),(y1,r1) in zip(P_,P_[1:]): cone(10,r0*R_,-R_*1.3*(1-y0),-R_*1.3*(1-y1),"metal",col,r1=r1*R_,m=m,base=False)
+    cone(10,.30*R_,0,.10*R_,"metal",col,r1=.10*R_,m=m,base=False); cone(10,.93*R_,-R_*1.28,-R_*1.27,"blanc",(.10,.06,.05),r1=.9*R_,m=m); cone(6,.16*R_,-R_*1.48,-R_*1.22,"blanc",(.2,.16,.16),r1=.12*R_,m=m); return m
+MOD["cloche"]=cloche(.42,(.86,.62,.26)).contour(.018); MOD["bourdon"]=cloche(1.05,(.70,.50,.24)).contour(.03)
+g=M(); boite(-.03,-.03,-.45,.03,.03,1.0,"bois",(.36,.18,.13),g); q=M(); q.add(cloche(.34,(.62,.44,.24)),mat(0,.0,1.25,0,1,rx=-math.pi/2)); g.add(q); MOD["masse"]=g.contour(.016)
+m=M(); cone(4,.11,0,.24,"glace",(1,.35,.45),r1=.15,m=m,base=False); cone(4,.15,.24,.50,"glace",(1,.5,.62),m=m); q=M(); cone(4,.11,0,.16,"glace",(.8,.2,.32),m=q); m.add(q,mat(rx=math.pi)); MOD["eclat"]=m.contour(.014,(.3,0,.1))
 # --- soldats (masque, long manteau, chapka)
 def soldat(px,man,pant,oeil,larg,col2,lourd=False):
     t=loft([(-.10,.20*larg,.15*larg,0,0),(.12,.175*larg,.135*larg,0,0),(.38,.225*larg,.155*larg,0,0),(.52,.20*larg,.12*larg,0,0),(.58,.08,.07,0,0)],.45,"tissu",man)
@@ -414,9 +438,12 @@ while x<30:
 MOD["ville"]=m
 # ---------------------------------------------------------------- monde
 W,L=64,160
-def cx(z): return 32+9*math.sin(z/20)*(1 if z<92 else max(0,1-(z-92)/14))
+ZO=0                      # zone en cours de construction : 0 forêt et front, 1 village
+def cx(z):
+    if ZO==1: return 32+5*math.sin(z/25)
+    return 32+9*math.sin(z/20)*(1 if z<92 else max(0,1-(z-92)/14))
 def larg(z):
-    P=[(0,2),(6,7),(16,9),(24,5),(42,5),(50,11),(68,12),(76,4.5),(84,5),(91,12),(106,12),(112,5),(116,6),(124,14),(148,14),(154,6),(160,2)]
+    P=[(0,3),(8,6),(30,7),(44,14),(72,14),(80,7),(92,15),(124,15),(133,7),(144,5),(150,5),(160,3)] if ZO==1 else [(0,2),(6,7),(16,9),(24,5),(42,5),(50,11),(68,12),(76,4.5),(84,5),(91,12),(106,12),(112,5),(116,6),(124,14),(148,14),(154,6),(160,2)]
     for (a,u),(b,v) in zip(P,P[1:]):
         if z<=b: k=(z-a)/(b-a); k=k*k*(3-2*k); return u+(v-u)*k
     return 2
@@ -427,20 +454,23 @@ def no(x,z):
 def dist(x,z): return abs(x-cx(z))-larg(z)
 def haut(x,z):
     k=min(1,max(0,(dist(x,z)+.5)/7)); return .55*no(x,z)+3.6*k*k*(3-2*k)+.9*k*no(x+9,z+5)
-GH=np.array([[haut(i*2,j*2) for i in range(W//2+1)] for j in range(L//2+1)])
+def debut():
+  global GH,G,ZZ,XX,ombres,stat,feux
+  GH=np.array([[haut(i*2,j*2) for i in range(W//2+1)] for j in range(L//2+1)])
+  G=np.zeros((L*2,W*2),np.uint8)     # 1 = bloque la marche, 2 = bloque aussi tirs et caméra
+  ZZ,XX=np.mgrid[0:L*2,0:W*2]; 
+  for j in range(L*2):
+      for i in range(W*2):
+          if dist(i/2+.25,j/2+.25)>1.0: G[j,i]=1
+  ombres=[]
+  stat=[[M() for _ in range(W//16)] for _ in range(L//16)]; feux=[]
 def sol(x,z):
     x=min(max(x,0),W-.01)/2; z=min(max(z,0),L-.01)/2; i,j=int(x),int(z); a,b=x-i,z-j
     return (GH[j,i]*(1-a)+GH[j,i+1]*a)*(1-b)+(GH[j+1,i]*(1-a)+GH[j+1,i+1]*a)*b
-G=np.zeros((L*2,W*2),np.uint8)     # 1 = bloque la marche, 2 = bloque aussi tirs et caméra
-ZZ,XX=np.mgrid[0:L*2,0:W*2]; 
-for j in range(L*2):
-    for i in range(W*2):
-        if dist(i/2+.25,j/2+.25)>1.0: G[j,i]=1
-ombres=[]
 def bloque(x,z,r,v=3): G[(XX/2+.25-x)**2+(ZZ/2+.25-z)**2<r*r]|=v
 def bloq_b(x,z,hw,hd,ry,v=3):
     dx,dz=XX/2+.25-x,ZZ/2+.25-z; c,k=math.cos(ry),math.sin(ry); u=dx*c-dz*k; w=dx*k+dz*c; G[(abs(u)<hw)&(abs(w)<hd)]|=v
-stat=[[M() for _ in range(W//16)] for _ in range(L//16)]
+debut()
 def pose(m,x,z,ry=0,s=1,dy=0,teinte=None,rx=0,rz=0,ab=None):
     y=(sol(x,z) if ab is None else ab)+dy; stat[min(L//16-1,int(z)//16)][min(W//16-1,int(x)//16)].add(m,mat(x,y,z,ry,s,rx,rz),teinte)
 def pin(seed):
@@ -522,20 +552,20 @@ def gravats():
     return m
 def lampadaire(al):
     m=loft([(-.3,.09,.09,0,0),(3.4,.05,.05,0,0)],.5,"metal",(.22,.18,.2)); boite(-.04,3.3,0,.04,3.4,.8,"metal",(.22,.18,.2),m); boite(-.12,3.12,.55,.12,3.32,.95,"blanc",(1,.42,.28) if al else (.2,.17,.2),m); return m
-feux=[]
-# arbres
-pts=[]; r=random.Random(11)
-for _ in range(9000):
-    x,z=r.uniform(1,W-1),r.uniform(1,L-1); d=dist(x,z)
-    if z>116 and r.random()<.75: continue
-    if d<1.6 or d>12: continue
-    mi=2.1 if d<5 else 3.0
-    if any((x-a)**2+(z-b)**2<mi*mi for a,b in pts): continue
-    pts.append((x,z)); 
-    if r.random()<.17: pose(r.choice(MORTS),x,z,r.uniform(0,6),r.uniform(.9,1.3))
-    else: pose(r.choice(PINS),x,z,r.uniform(0,6),r.uniform(.85,1.35))
-    ombres.append((x,z,1.7)); bloque(x,z,.55)
-print("arbres",len(pts))
+def foret(graine):
+  pts=[]; r=random.Random(graine)
+  for _ in range(9000):
+      x,z=r.uniform(1,W-1),r.uniform(1,L-1); d=dist(x,z)
+      if ZO==0 and z>116 and r.random()<.75: continue
+      if d<1.6 or d>12: continue
+      mi=2.1 if d<5 else 3.0
+      if any((x-a)**2+(z-b)**2<mi*mi for a,b in pts): continue
+      pts.append((x,z)); 
+      if r.random()<.17: pose(r.choice(MORTS),x,z,r.uniform(0,6),r.uniform(.9,1.3))
+      else: pose(r.choice(PINS),x,z,r.uniform(0,6),r.uniform(.85,1.35))
+      ombres.append((x,z,1.7)); bloque(x,z,.55)
+  print("arbres",len(pts))
+foret(11)
 for x,z in((26,10),(40,36),(31,31),(25,47),(38,80),(27,96),(44,101),(20,126)):
     if dist(x,z)<0: pose(ROCS[0],x,z,x*z,1.1); bloque(x,z,.75,1); ombres.append((x,z,1.1))
 def P(f,x,z,ry=0,hw=.5,hd=.5,v=3,s=1,o=1.2,**k): pose(f,x,z,ry,s,**k); bloq_b(x,z,hw,hd,ry,v); ombres.append((x,z,o))
@@ -568,22 +598,23 @@ bl=G[int(zp*2)-1:int(zp*2)+1,59:69]; bl[:]=0
 for x,z,ry,l,hs,sd in((19.5,121,1.45,7,[4.5,3,5.2],1),(18.5,131,1.6,8,[5,6,3.4],2),(19,143,1.5,8,[3,4.6,5.5],3),(45,122,-1.5,8,[5.5,4,3],4),(46,133,-1.6,8,[4,6,5],5),(45,144,-1.5,8,[5,3,4.4],6),(27,151.5,2.9,7,[5,4,6],7),(38,151.5,-2.9,7,[4,6,3.6],8),(14,126,1.5,9,[8,9,7],9),(50,128,-1.5,9,[8,7,9.5],10),(13,139,1.6,9,[9,6,8],11),(51,140,-1.5,9,[7,9,8],12),(32,157,3.14,14,[9,7,10,8],13)): P(mur(l,hs,sd),x,z,ry,l/2,.4,ab=.5)
 for x,z in((23,125),(42,127),(24,146),(41,147),(39,119)): P(gravats(),x,z,x,.8,.7,1)
 P(barbele(),24,117.5,.3,1.1,.2,1); P(sacs(),40,137,1.2,1.4,.3,1); P(sacs(),23.5,136,-1.3,1.4,.3,1); P(lampadaire(0),26,122,1.5,.15,.15); P(lampadaire(1),42.5,142,-1.5,.15,.15)
-# sol
-for j in range(L//2):
-    for i in range(W//2):
-        q=[(i*2,j*2+2),(i*2+2,j*2+2),(i*2+2,j*2),(i*2,j*2)]; pp=[(x,GH[z//2,x//2],z) for x,z in q]
-        x,z=i*2+1,j*2+1; d=dist(x,z); pi=abs(x-cx(z))<2.1+.8*no(x*3,z*3) or z>116 and d<0 and no(x*2,z*2)>.5
-        def cv(x,z):
-            o=1.
-            for a,b,rr in ombres:
-                D=(x-a)**2+(z-b)**2
-                if D<(rr*1.5)**2: o*=.62+.38*math.sqrt(D)/(rr*1.5)
-            k=max(.4,o); q_=abs(x-cx(z))+1.1*(no(x*3,z*3)-.5); q_=min(1,max(0,(q_-1.3)/2.2)) if z<118 else .35+.65*no(x*2,z*2); b=tuple(u+(v-u)*q_ for u,v in zip((.47,.41,.50),(.60,.57,.68)))
-            return tuple(v*k for v in b)
-        cs=[cv(*w) for w in q]; te="piste" if pi else "neige"; us=[uv(te,0,0),uv(te,1,0),uv(te,1,1),uv(te,0,1)]
-        S=stat[min(L//16-1,j*2//16)][i*2//16]
-        nn=[np.array([-(haut(a+.5,b)-haut(a-.5,b)),1,-(haut(a,b+.5)-haut(a,b-.5))]) for a,b in q]; nn=[n/np.linalg.norm(n) for n in nn]
-        for tr in((0,1,2),(0,2,3)): S.t.append(["sol",[pp[k] for k in tr],[us[k] for k in tr],[nn[k] for k in tr],[cs[k] for k in tr]])
+def terrain():
+  for j in range(L//2):
+      for i in range(W//2):
+          q=[(i*2,j*2+2),(i*2+2,j*2+2),(i*2+2,j*2),(i*2,j*2)]; pp=[(x,GH[z//2,x//2],z) for x,z in q]
+          x,z=i*2+1,j*2+1; d=dist(x,z); pi=abs(x-cx(z))<2.1+.8*no(x*3,z*3) or (ZO==1 or z>116) and d<0 and no(x*2,z*2)>.5
+          def cv(x,z):
+              o=1.
+              for a,b,rr in ombres:
+                  D=(x-a)**2+(z-b)**2
+                  if D<(rr*1.5)**2: o*=.62+.38*math.sqrt(D)/(rr*1.5)
+              k=max(.4,o); q_=abs(x-cx(z))+1.1*(no(x*3,z*3)-.5); q_=min(1,max(0,(q_-1.3)/2.2)) if ZO==0 and z<118 else .35+.65*no(x*2,z*2); b=tuple(u+(v-u)*q_ for u,v in zip((.47,.41,.50),(.60,.57,.68)))
+              return tuple(v*k for v in b)
+          cs=[cv(*w) for w in q]; te="piste" if pi else "neige"; us=[uv(te,0,0),uv(te,1,0),uv(te,1,1),uv(te,0,1)]
+          S=stat[min(L//16-1,j*2//16)][i*2//16]
+          nn=[np.array([-(haut(a+.5,b)-haut(a-.5,b)),1,-(haut(a,b+.5)-haut(a,b-.5))]) for a,b in q]; nn=[n/np.linalg.norm(n) for n in nn]
+          for tr in((0,1,2),(0,2,3)): S.t.append(["sol",[pp[k] for k in tr],[us[k] for k in tr],[nn[k] for k in tr],[cs[k] for k in tr]])
+terrain()
 # ---------------------------------------------------------------- écriture
 buf=bytearray(); tab=[]; nv=0
 def sv(p,u,n,c):
@@ -601,25 +632,111 @@ def ecrit(nom,m):
                 for p,u in t[:3]: sv(p,u,t[3],t[4])
     tab.append((nom,d,nv-d))
 for n,m in MOD.items(): ecrit(n,m)
-for j in range(L//16):
-    for i in range(W//16): ecrit("c%d_%d"%(j,i),stat[j][i])
 with open(R+"/romfs/modeles.bin","wb") as f:
     f.write(struct.pack("<II",len(tab),nv))
     for n,d,k in tab: f.write(struct.pack("<16sII",n.encode(),d,k))
     f.write(buf)
-with open(R+"/romfs/monde.bin","wb") as f: f.write(GH.astype("<f4").tobytes()); f.write(G.tobytes())
+print("modèles",nv)
+CARTE=Image.new("RGBA",(256,320)); CH=[]
+def ecrit_zone(n):
+    global buf,nv,tab
+    buf=bytearray(); nv=0; tab=[]
+    for j in range(L//16):
+        for i in range(W//16): ecrit("c",stat[j][i])
+    with open(R+"/romfs/zone%d.bin"%n,"wb") as f:
+        f.write(struct.pack("<I",nv))
+        for _,d,k in tab: f.write(struct.pack("<II",d,k))
+        f.write(GH.astype("<f4").tobytes()); f.write(G.tobytes()); f.write(buf)
+    p=CARTE.load(); CH.append([cx(z) for z in range(161)])
+    for j in range(320):
+        for i in range(128):
+            g=G[j,i]; x,z=i/2,j/2; pc=abs(x-cx(z))<2.4
+            p[n*128+127-i,319-j]=((24,9,15,255) if dist(x,z)>1 else (96,30,42,255) if g&2 else (118,58,60,255) if g else (150,136,152,255) if pc else (112,100,118,255))
+    print("zone",n,"sommets",nv,"triangles max par bloc",max(k for _,d,k in tab)//3)
+ecrit_zone(0); FEUX=[feux[0]]
+# ================================================================ zone 1 : le village abandonné (PROPOSITION)
+ZO=1; debut()
+def izba(lum,seed,l=2.4,p=1.9):
+    r=random.Random(seed); m=M(); b=r.choice([(.40,.25,.22),(.34,.24,.24),(.44,.30,.24)]); fe="f_lum" if lum else "fenetre"; h=2.3
+    boite(-l,-.6,-p,l,h,p,"bois",b,m,1.2); boite(-l-.08,-.6,-p-.08,l+.08,.25,p+.08,"brique",(.38,.32,.36),m,1.2)
+    for x in(-l,l):
+        for z in(-p,p): boite(x-.13,0,z-.13,x+.13,h,z+.13,"ecorce",(.26,.16,.16),m)
+    m.quad((-.5,.25,p+.09),(.5,.25,p+.09),(.5,1.95,p+.09),(-.5,1.95,p+.09),"porte",(1,.85,.8)); boite(-.7,-.3,p,.7,.24,p+.7,"bois",(.36,.24,.22),m)
+    for x in(-1.55,1.55): m.quad((x-.45,.85,p+.02),(x+.45,.85,p+.02),(x+.45,1.75,p+.02),(x-.45,1.75,p+.02),fe,(1,1,1)); boite(x-.55,.74,p,x+.55,.85,p+.14,"neige",(.78,.74,.86),m)
+    for s_ in(-1,1): a=(s_*(l+.02),.85,s_*.45),(s_*(l+.02),.85,-s_*.45),(s_*(l+.02),1.75,-s_*.45),(s_*(l+.02),1.75,s_*.45); m.quad(*a,fe,(1,1,1))
+    H=h+1.75; e=.45; n=4                                     # toit enneigé, faîtage le long de x
+    for i in range(n):
+        x0,x1=-l-e+(2*l+2*e)*i/n,-l-e+(2*l+2*e)*(i+1)/n
+        m.quad((x0,h-.25,p+e),(x1,h-.25,p+e),(x1,H,0),(x0,H,0),"neige",(.68,.64,.76)); m.quad((x1,h-.25,-p-e),(x0,h-.25,-p-e),(x0,H,0),(x1,H,0),"neige",(.68,.64,.76))
+        m.quad((x1,h-.32,p+e),(x0,h-.32,p+e),(x0,H-.10,0),(x1,H-.10,0),"bois",(.16,.10,.11))
+    w=uv("bois",0,0),uv("bois",1,0),uv("bois",.5,1); m.tri((l,h,p),(l,h,-p),(l,H-.12,0),*w,b); m.tri((-l,h,-p),(-l,h,p),(-l,H-.12,0),*w,b)
+    x=r.choice((-1.2,1.2)); boite(x-.28,h,-.9,x+.28,H+.55,-.35,"brique",(.42,.26,.28),m); boite(x-.33,H+.55,-.95,x+.33,H+.68,-.3,"neige",(.78,.74,.86),m); return m
+def bulbe(m,x,y,z,R_,col):
+    P_=[(0,.72),(.35,1.0),(.75,.95),(1.15,.55),(1.55,.18),(1.9,.05)]
+    for (a,u),(b,v) in zip(P_,P_[1:]): cone(10,u*R_,y+a*R_,y+b*R_,"metal",col,x,z,r1=v*R_,m=m,base=False)
+    boite(x-.04,y+1.85*R_,z-.04,x+.04,y+3.0*R_,z+.04,"blanc",OR,m); boite(x-.28,y+2.45*R_,z-.04,x+.28,y+2.55*R_,z+.04,"blanc",OR,m)
+def eglise():
+    m=M(); c=(.62,.56,.62); boite(-3.4,-.6,-5,3.4,4.6,3.4,"brique",c,m,1.5); boite(-3.7,4.6,-5.3,3.7,4.95,3.7,"neige",(.72,.68,.80),m,2.4)
+    for x in(-3.42,3.42):
+        for z in(-3.4,-1,1.4): s_=1 if x>0 else -1; m.quad((x,1.6,z+s_*.45),(x,1.6,z-s_*.45),(x,3.4,z-s_*.45),(x,3.4,z+s_*.45),"fenetre",(1,.9,.95))
+    cone(10,1.7,4.9,6.4,"brique",c,0,-1.6,r1=1.6,m=m,base=False); bulbe(m,0,6.4,-1.6,1.75,(.52,.10,.16))
+    boite(-1.7,-.6,3.4,1.7,6.2,6.6,"brique",c,m,1.5)                          # clocher
+    for x in(-1.45,1.45):
+        for z in(3.65,6.35): boite(x-.25,6.2,z-.25,x+.25,8.9,z+.25,"brique",c,m)
+    boite(-1.9,8.9,3.2,1.9,9.2,6.8,"neige",(.72,.68,.80),m); bulbe(m,0,9.2,5,1.15,(.52,.10,.16))
+    m.quad((-1.7,6.21,6.6),(1.7,6.21,6.6),(1.7,6.21,3.4),(-1.7,6.21,3.4),"bois",(.25,.16,.16)); m.quad((-.8,0,6.63),(.8,0,6.63),(.8,2.7,6.63),(-.8,2.7,6.63),"porte",(.9,.7,.7)); return m
+def puits():
+    m=M(); cone(10,1.0,-.4,.85,"brique",(.46,.40,.44),r1=1.0,m=m); cone(10,.8,.86,.87,"blanc",(.06,.04,.08),r1=.75,m=m)
+    for x in(-1,1): boite(x-.09,0,-.09,x+.09,2.3,.09,"bois",(.34,.22,.2),m)
+    m.quad((-1.4,2.0,.8),(1.4,2.0,.8),(1.4,2.75,0),(-1.4,2.75,0),"neige",(.76,.72,.84)); m.quad((1.4,2.0,-.8),(-1.4,2.0,-.8),(-1.4,2.75,0),(1.4,2.75,0),"neige",(.76,.72,.84)); boite(-1,1.75,-.07,1,1.88,.07,"bois",(.4,.27,.23),m); return m
+def cloture(n):
+    m=M()
+    for i in range(n*3): boite(i*.5-.09,-.3,-.03,i*.5+.09,1.0+.12*(i%2),.03,"bois",(.36,.24,.22),m)
+    for y in(.3,.72): boite(-.1,y,-.06,n*1.5-.4,y+.1,-.03,"bois",(.30,.20,.19),m)
+    return m
+def potence(k):
+    m=M()
+    for x in(-.62,.62): boite(x-.07,-.2,-.07,x+.07,2.15,.07,"bois",(.36,.22,.2),m)
+    boite(-.8,2.05,-.08,.8,2.2,.08,"bois",(.36,.22,.2),m); loft([(-.1,.8,.42,0,0),(.24,.72,.36,0,0)],.3,"brique",(.60,.54,.58),m=m)
+    for z,sg in((.40,1),(-.40,-1)): m.quad((-sg*.28,-.02,z),(sg*.28,-.02,z),(sg*.28,.54,z*.97),(-sg*.28,.54,z*.97),"s_"+k,(1,1,1))
+    boite(-.8,2.2,-.12,.8,2.28,.12,"neige",(.8,.76,.88),m); return m
+def charrette():
+    m=boite(-.8,.6,-1.3,.8,.72,1.3,"bois",(.38,.26,.22),None,1)
+    for x in(-.8,.72): boite(x,.72,-1.3,x+.08,1.15,1.3,"bois",(.38,.26,.22),m,1)
+    loft([(.72,.68,1.1,0,0),(1.25,.5,.8,0,0),(1.4,.2,.4,0,0)],.5,"neige",(.72,.68,.80),m=m)
+    for x in(-.95,.95):
+        for z in(-.8,.8): q=M(); cone(10,.48,-.05,.05,"bois",(.3,.2,.18),r1=.48,m=q); m.add(q,mat(x,.45,z,0,1,rz=math.pi/2))
+    return m
+c=lambda z,dx:cx(z)+dx
+MA=[(16,-7.6,1.35,0,1),(17,7.8,-1.4,0,2),(29,-8.8,1.6,0,3),(31,8.6,-1.5,0,4),(46,-13.2,1.5,0,5),(58,12.4,-1.57,1,6),(64,-13.4,1.7,0,7),(71,9.8,-2.3,0,8),(84,-8.8,1.5,0,9),(86,8.8,-1.6,0,10),(98,14.2,-1.5,0,11),(118,14,-1.7,0,12),(131,-9.6,1.9,0,13),(133,9.2,-1.7,0,14)]
+for z,dx,ry,lum,sd in MA: P(izba(lum,sd),c(z,dx),z,ry,2.6,2.1,o=3.4)
+VERA=(c(58,12.4)+math.sin(-1.57)*3.1,58.0)
+P(eglise(),c(108,-11.5),107,math.pi/2,3.7,5.4,o=5); bloq_b(c(108,-11.5)+5,107,1.9,1.9,0); BOURDON=(c(108,-11.5)+5,107.)
+P(puits(),c(56,-1.5),56,.4,1.1,1.1,1,o=1.6); P(charrette(),c(50,8),49.5,.7,.9,1.4,1,o=1.8); P(charrette(),c(101,8.5),101.5,2.2,.9,1.4,1,o=1.8)
+for z,dx,ry,n in((22,-5.4,1.5,3),(23,5.8,1.6,3),(38,-7,1.2,3),(66,6,.2,3),(76,-6.5,1.7,3),(124,9,.5,3)): m=cloture(n); q=M(); q.add(m,mat(-n*.75+.2)); P(q,c(z,dx),z,ry,n*.75,.2,1,o=1.2)
+for z,dx in((12,5),(43,-9),(60,-9.6),(62,9.5),(94,9.4),(121,-6),(127,5)): P(caisse(),c(z,dx),z,z,v=1)
+P(lampadaire(1),c(52,-5.5),52.5,2.2,.15,.15); P(lampadaire(1),c(96,-3),94.5,.5,.15,.15); P(barbele(),c(35,3.8),35,.5,1.1,.2,1); P(barbele(),c(80,-3.6),80.5,-.4,1.1,.2,1); P(tour(),c(127,-7),126,.4,1.3,1.3,o=2.2)
+CLO=[(c(108,2)-3.4,104.),(c(108,2)+3.4,104.),(c(108,2)-3.4,111.),(c(108,2)+3.4,111.)]
+for (x,z),k in zip(CLO,("cercle","triangle","carre","croix")): P(potence(k),x,z,0,.7,.35,1,o=1.1)
+feux.append((c(53,5),53.)); P(q:=M(),0,0,0,0,0,0,o=0); ombres.pop()
+fq=M()
+for i in range(7): a=i*.9; boite(-.14,0,-.1,.14,.2,.1,"brique",(.4,.33,.36),(q:=M())); fq.add(q,mat(.5*math.sin(a),0,.5*math.cos(a),a))
+P(fq,*feux[0],0,.55,.55,1,o=.3)
+zp1=146.
+for s in(-1,1):
+    for i in range(3): P(mur(4.8,[3.2,2.8,3.5],50+i+s,False),c(zp1,s*(5.4+i*4.8)),zp1,0,2.4,.4,ab=sol(c(zp1,s*4),zp1)-.2)
+    boite(-.5,-.5,-.5,.5,3.9,.5,"brique",(.44,.28,.30),(q:=M()),1.1); P(q,c(zp1,s*2.9),zp1,0,.6,.6)
+ECL=[(c(40,5.2),40.2),(c(44,11.4),44.),(c(68,-9.4),69.),(c(90,12),91.5),(c(121,-12.4),119.5)]
+foret(29); terrain(); ecrit_zone(1); FEUX.append(feux[0])
+CARTE.save(R+"/gfx/carte.png")
+def libre_(x,z): return not any(G[int((z+.4*b)*2),int((x+.4*a)*2)]&1 for a in(-1,0,1) for b in(-1,0,1))
+for n_,l_ in(("Vera",[VERA]),("cloches",[(x,z-1) for x,z in CLO]),("éclats",ECL)): print(n_,[libre_(*q) for q in l_])
+F2=lambda l_,k:"{"+",".join("%.2ff"%q[k] for q in l_)+"}"
 h="// Généré par outils/modeles.py — ne pas modifier\n#pragma once\n"
-h+="#define FEU_X %.2ff\n#define FEU_Z %.2ff\n#define INDICE_X %.2ff\n#define INDICE_Z %.2ff\n#define PORTE_Z %.1ff\n"%(*feux[0],xi,zi-1.3,zp)
-h+="static const float CHEMIN[161]={"+",".join("%.2ff"%cx(z) for z in range(161))+"};\n"
+h+="static const float FEUX_X[2]=%s,FEUX_Z[2]=%s;\n"%(F2(FEUX,0),F2(FEUX,1))
+h+="#define INDICE_X %.2ff\n#define INDICE_Z %.2ff\nstatic const float PORTES_Z[2]={%.1ff,%.1ff},PORTES_X[2]={32.f,%.2ff};\n"%(xi,zi-1.3,zp,zp1,c(zp1,0))
+h+="#define VERA_X %.2ff\n#define VERA_Z %.2ff\n#define BOUR_X %.2ff\n#define BOUR_Z %.2ff\n"%(*VERA,*BOURDON)
+h+="static const float CLOX[4]=%s,CLOZ[4]=%s,ECLX[5]=%s,ECLZ[5]=%s;\n"%(F2(CLO,0),F2(CLO,1),F2(ECL,0),F2(ECL,1))
+h+="static const float CHEMINS[2][161]={"+",".join("{"+",".join("%.2ff"%v for v in q)+"}" for q in CH)+"};\n"
 h+="static const float TUV[][2]={"+",".join("{%.5ff,%.5ff}"%uv(t,0,0) for t in T)+"};\nenum{"+",".join("T_"+t.upper() for t in T)+"};\n#define TUVL %.5ff\n"%(30.8/256)
 open(R+"/source/genere.h","w").write(h)
-# mini-carte : x inversé (le joueur regarde vers +z), nord en haut ; 2 px par unité
-im=Image.new("RGBA",(128,320)); p=im.load()
-for j in range(320):
-    for i in range(128):
-        g=G[j,i]; x,z=i/2,j/2; pc=abs(x-cx(z))<2.4
-        p[127-i,319-j]=((24,9,15,255) if dist(x,z)>1 else (96,30,42,255) if g&2 else (118,58,60,255) if g else (150,136,152,255) if pc else (112,100,118,255))
-im.save(R+"/gfx/carte.png")
-print("sommets",nv,"tri max par bloc",max(k for n,d,k in tab if n[0]=="c" and "_" in n)//3)
-for n,d,k in tab:
-    if not(n[0]=="c" and "_" in n): pass

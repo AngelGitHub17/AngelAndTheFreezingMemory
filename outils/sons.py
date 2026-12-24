@@ -103,4 +103,8 @@ t=T_(.06); sfx("s_bip",np.sign(np.sin(2*np.pi*620*t))*np.exp(-t*40),.22)
 t=T_(.35); sfx("s_mal",np.sin(2*np.pi*(260*t-260*t*t))*np.exp(-t*9)+rng.randn(len(t))*np.exp(-t*30)*.5,.8)
 t=T_(.3); sfx("s_piece",np.sin(2*np.pi*np.where(t<.07,f(83),f(88))*t)*np.exp(-t*10),.4)
 t=T_(.9); sfx("s_impact",np.sin(2*np.pi*(55*t-12*t*t))*np.exp(-t*5)+filtre(rng.randn(len(t)),.12+0*t)*np.exp(-t*7)*1.5,.95)
+def cl(n,d,v): # cloche : partiels inharmoniques
+    t=T_(d); return sum(a*np.sin(2*np.pi*f(n)*k*t)*np.exp(-t*(1.2+k*.9)/d*1.6) for k,a in((.5,.5),(1,1),(1.19,.55),(1.5,.35),(2,.6),(2.74,.3),(4.1,.15)))*np.minimum(1,t/.002)
+for i,n in enumerate((69,72,76,81)): sfx("s_cl%d"%i,cl(n,1.5,1),.75)
+sfx("s_bourdon",cl(45,3.2,1),.9)
 t=T_(.8); sfx("s_rate",sum(np.sin(2*np.pi*f(n)*t)*np.exp(-np.maximum(0,t-i*.2)*5)*(t>i*.2) for i,n in enumerate((52,46))),.6)
