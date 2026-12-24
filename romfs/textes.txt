@@ -1,0 +1,22 @@
+# TEXTES DU JEU — tout est PROVISOIRE et sera remplacé mot pour mot par ceux de DidiKaria.
+# Format : une scène par [nom], puis « Qui|humeur|texte » (humeur : 0 neutre, 1 colère, 2 inquiet, 3 parle)
+[intro]
+Angel|2|...Il fait froid.
+Angel|0|De la neige, des ruines au loin... Je dois avancer.
+[indice]
+|0|Des symboles sont peints en rouge sur le mur, avec des marques en dessous : I, II, III.
+Angel|3|Un cercle, un triangle, un carré. Quelqu'un a noté un ordre.
+[porte]
+|0|La porte est prise dans la glace. Trois braseros éteints l'entourent.
+Angel|0|Il faudrait de la chaleur. Beaucoup de chaleur.
+[rate]
+|0|Une bourrasque souffle toutes les flammes. L'ordre n'est pas le bon.
+[ouverte]
+|0|La glace cède. La porte s'ouvre.
+[lourd]
+Angel|1|Celui-là est plus gros que les autres...
+[memoire]
+|0|Un cristal rouge flotte au-dessus de la neige. Quelque chose bouge à l'intérieur.
+Angel|2|Pourquoi j'ai l'impression... de le connaître ?
+[fin]
+|0|[Ici viendra le premier flashback d'Angel. Il attend ton texte.]

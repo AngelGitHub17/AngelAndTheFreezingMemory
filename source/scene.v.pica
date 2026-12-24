@@ -1,0 +1,60 @@
+; Éclairage par sommet, lumière ponctuelle et brouillard
+.fvec vp[4], mdl[4], ldir, amb, dif, lpos, lcol, teinte, plus, fogp
+.constf k(0.0, 1.0, 0.00392157, 0.0)
+.alias zero k.xxxx
+.alias one k.yyyy
+.alias s255 k.zzzz
+.out outpos position
+.out outtc0 texcoord0
+.out outclr color
+.alias inpos v0
+.alias intex v1
+.alias innrm v2
+.alias incol v3
+.proc main
+	mov r0.xyz, inpos
+	mov r0.w, one
+	dp4 r1.x, mdl[0], r0
+	dp4 r1.y, mdl[1], r0
+	dp4 r1.z, mdl[2], r0
+	mov r1.w, one
+	dp4 r2.x, vp[0], r1
+	dp4 r2.y, vp[1], r1
+	dp4 r2.z, vp[2], r1
+	dp4 r2.w, vp[3], r1
+	mov outpos, r2
+	mov outtc0, intex
+	dp3 r3.x, mdl[0], innrm
+	dp3 r3.y, mdl[1], innrm
+	dp3 r3.z, mdl[2], innrm
+	dp3 r4.x, r3, r3
+	rsq r4.x, r4.x
+	mul r3.xyz, r3.xyz, r4.x
+	dp3 r4.x, ldir, r3
+	max r4.x, zero, r4.x
+	mov r5.xyz, amb
+	mov r6.xyz, dif
+	mad r5.xyz, r6.xyz, r4.xxx, r5.xyz
+	add r6.xyz, lpos.xyz, -r1.xyz
+	dp3 r7.x, r6, r6
+	mul r7.x, lpos.w, r7.x
+	add r7.x, one, -r7.x
+	max r7.x, zero, r7.x
+	mul r7.x, r7.x, r7.x
+	mov r8.xyz, lcol
+	mad r5.xyz, r8.xyz, r7.xxx, r5.xyz
+	mul r9, s255, incol
+	mul r5.xyz, r9.xyz, r5.xyz
+	mul r5.xyz, teinte.xyz, r5.xyz
+	add r5.xyz, plus.xyz, r5.xyz
+	min r5.xyz, one, r5.xyz
+	add r10.x, -fogp.x, r2.w
+	mul r10.x, fogp.y, r10.x
+	max r10.x, zero, r10.x
+	min r10.x, one, r10.x
+	mul r10.x, fogp.z, r10.x
+	mul r10.y, fogp.w, r9.w
+	add r5.w, r10.x, r10.y
+	mov outclr, r5
+	end
+.end
