@@ -637,7 +637,23 @@ with open(R+"/romfs/modeles.bin","wb") as f:
     for n,d,k in tab: f.write(struct.pack("<16sII",n.encode(),d,k))
     f.write(buf)
 print("modèles",nv)
-CARTE=Image.new("RGBA",(256,320)); CH=[]
+CARTE=Image.new("RGBA",(384,320)); CH=[]
+def en_ete(stat):   # même décor, avant la guerre : la neige devient herbe, toits et feuillages
+    N=lambda u,t:(u[0]-T["neige"][0]/256+T[t][0]/256,u[1]+T["neige"][1]/256-T[t][1]/256)
+    dans=lambda u:T["neige"][0]<=u[0]*256<T["neige"][0]+32 and T["neige"][1]<=(1-u[1])*256<T["neige"][1]+32
+    for l_ in stat:
+        for m in l_:
+            for t in m.t:
+                if isinstance(t[0],str):
+                    pis=not dans(t[2][0]); t[4]=[tuple(min(1,sum(c)/3*k*1.25) for k in((.98,.80,.60) if pis else (.72,.88,.42))) for c in t[4]]
+                    if not pis: t[2]=[N(u,"piste") for u in t[2]]
+                else:
+                    c=t[4]
+                    if dans(t[0][1]):
+                        arbre=abs(c[0]-.60)<.005 and abs(c[2]-.68)<.005; v="sapin" if arbre else "bois"
+                        for k in range(3): t[k]=(t[k][0],N(t[k][1],v))
+                        t[4]=(.34,.50,.20) if arbre else tuple(x*(.72,.42,.30)[i] for i,x in enumerate(c))
+                    elif abs(c[0]-.115)<.004 and abs(c[2]-.15)<.004: t[4]=(.20,.34,.14)
 def ecrit_zone(n):
     global buf,nv,tab
     buf=bytearray(); nv=0; tab=[]
@@ -728,15 +744,16 @@ for s in(-1,1):
     boite(-.5,-.5,-.5,.5,3.9,.5,"brique",(.44,.28,.30),(q:=M()),1.1); P(q,c(zp1,s*2.9),zp1,0,.6,.6)
 ECL=[(c(40,5.2),40.2),(c(44,11.4),44.),(c(68,-9.4),69.),(c(90,12),91.5),(c(121,-12.4),119.5)]
 foret(29); terrain(); ecrit_zone(1); FEUX.append(feux[0])
+en_ete(stat); ecrit_zone(2); FEUX.append(feux[0])          # zone 2 : souvenir d'Angel, le village en été
 CARTE.save(R+"/gfx/carte.png")
 def libre_(x,z): return not any(G[int((z+.4*b)*2),int((x+.4*a)*2)]&1 for a in(-1,0,1) for b in(-1,0,1))
 for n_,l_ in(("Vera",[VERA]),("cloches",[(x,z-1) for x,z in CLO]),("éclats",ECL)): print(n_,[libre_(*q) for q in l_])
 F2=lambda l_,k:"{"+",".join("%.2ff"%q[k] for q in l_)+"}"
 h="// Généré par outils/modeles.py — ne pas modifier\n#pragma once\n"
-h+="static const float FEUX_X[2]=%s,FEUX_Z[2]=%s;\n"%(F2(FEUX,0),F2(FEUX,1))
-h+="#define INDICE_X %.2ff\n#define INDICE_Z %.2ff\nstatic const float PORTES_Z[2]={%.1ff,%.1ff},PORTES_X[2]={32.f,%.2ff};\n"%(xi,zi-1.3,zp,zp1,c(zp1,0))
+h+="static const float FEUX_X[3]=%s,FEUX_Z[3]=%s;\n"%(F2(FEUX,0),F2(FEUX,1))
+h+="#define INDICE_X %.2ff\n#define INDICE_Z %.2ff\nstatic const float PORTES_Z[3]={%.1ff,%.1ff,%.1ff},PORTES_X[3]={32.f,%.2ff,%.2ff};\n"%(xi,zi-1.3,zp,zp1,zp1,c(zp1,0),c(zp1,0))
 h+="#define VERA_X %.2ff\n#define VERA_Z %.2ff\n#define BOUR_X %.2ff\n#define BOUR_Z %.2ff\n"%(*VERA,*BOURDON)
 h+="static const float CLOX[4]=%s,CLOZ[4]=%s,ECLX[5]=%s,ECLZ[5]=%s;\n"%(F2(CLO,0),F2(CLO,1),F2(ECL,0),F2(ECL,1))
-h+="static const float CHEMINS[2][161]={"+",".join("{"+",".join("%.2ff"%v for v in q)+"}" for q in CH)+"};\n"
+h+="static const float CHEMINS[3][161]={"+",".join("{"+",".join("%.2ff"%v for v in q)+"}" for q in CH)+"};\n"
 h+="static const float TUV[][2]={"+",".join("{%.5ff,%.5ff}"%uv(t,0,0) for t in T)+"};\nenum{"+",".join("T_"+t.upper() for t in T)+"};\n#define TUVL %.5ff\n"%(30.8/256)
 open(R+"/source/genere.h","w").write(h)

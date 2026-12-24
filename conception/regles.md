@@ -13,6 +13,7 @@
 - Angel et Elior **se connaissent déjà** à ce moment-là.
 - Ghost rejoint le groupe au **premier quart** du jeu.
 - Le découpage de `duree.md` est validé.
+- L'histoire du village (`village.md`) est validée ; Angel y est venu en reconnaissance au début de la guerre.
 - La fiche de Ghost est validée.
 - Durée : **au moins 3 à 4 jours de jeu** (voir `duree.md`).
 
@@ -23,7 +24,6 @@
 - Règle des yeux : ils prennent la couleur du sort lancé, et brillent si c'est déjà leur couleur.
 
 **PROPOSITION (à valider ou à remplacer)**
-- Toute l'histoire du village (`village.md`).
 - L'œil vert d'Elior est le gauche, le jaune est le droit.
 - Les pouvoirs d'Elior en jeu : poings, téléportation, bouclier (repris de sa fiche DS).
 - Tous les dialogues (`romfs/textes.txt`), l'énigme des braseros, les soldats masqués, le « Soldat lourd »,

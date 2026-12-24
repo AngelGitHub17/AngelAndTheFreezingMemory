@@ -1,4 +1,4 @@
-// Angel and the Freezing Memory — démo 0.5 (Nintendo 3DS)
+// Angel and the Freezing Memory — démo 0.6 (Nintendo 3DS)
 // Jeu et univers : DidiKaria. Moteur : citro3d / citro2d.
 #include <3ds.h>
 #include <citro3d.h>
@@ -74,7 +74,7 @@ static void etat3D(void){
 	for(int i=0;i<6;i++)C3D_TexEnvInit(C3D_GetTexEnv(i));
 	C3D_TexEnv*e=C3D_GetTexEnv(0);C3D_TexEnvSrc(e,C3D_RGB,GPU_TEXTURE0,GPU_PRIMARY_COLOR,0);C3D_TexEnvFunc(e,C3D_RGB,GPU_MODULATE);C3D_TexEnvSrc(e,C3D_Alpha,GPU_TEXTURE0,GPU_PRIMARY_COLOR,0);C3D_TexEnvFunc(e,C3D_Alpha,GPU_REPLACE);
 	e=C3D_GetTexEnv(1);C3D_TexEnvSrc(e,C3D_RGB,GPU_CONSTANT,GPU_PREVIOUS,GPU_PRIMARY_COLOR);C3D_TexEnvOpRgb(e,GPU_TEVOP_RGB_SRC_COLOR,GPU_TEVOP_RGB_SRC_COLOR,GPU_TEVOP_RGB_SRC_ALPHA);C3D_TexEnvFunc(e,C3D_RGB,GPU_INTERPOLATE);
-	C3D_TexEnvSrc(e,C3D_Alpha,GPU_PREVIOUS,0,0);C3D_TexEnvFunc(e,C3D_Alpha,GPU_REPLACE);C3D_TexEnvColor(e,FOND);
+	C3D_TexEnvSrc(e,C3D_Alpha,GPU_PREVIOUS,0,0);C3D_TexEnvFunc(e,C3D_Alpha,GPU_REPLACE);C3D_TexEnvColor(e,zone==2?0xFF5C84B2u:FOND);
 	C3D_DepthTest(true,GPU_GREATER,GPU_WRITE_ALL);cullN();C3D_AlphaTest(true,GPU_GREATER,100);
 	C3D_AlphaBlend(GPU_BLEND_ADD,GPU_BLEND_ADD,GPU_ONE,GPU_ZERO,GPU_ONE,GPU_ZERO);
 }
@@ -85,7 +85,7 @@ static void etatAlpha(bool add){ // particules : alpha = texture × sommet
 }
 static void teinte(float r,float g,float b,float ar,float ag,float ab){C3D_FVUnifSet(GPU_VERTEX_SHADER,uTei,r,g,b,1);C3D_FVUnifSet(GPU_VERTEX_SHADER,uPlus,ar,ag,ab,0);}
 static float nuitA=1;
-static void lumiere(bool plein){if(plein){C3D_FVUnifSet(GPU_VERTEX_SHADER,uAmb,1,1,1,0);C3D_FVUnifSet(GPU_VERTEX_SHADER,uDif,0,0,0,0);}
+static void lumiere(bool plein){if(!plein&&zone==2){C3D_FVUnifSet(GPU_VERTEX_SHADER,uAmb,.80f,.72f,.62f,0);C3D_FVUnifSet(GPU_VERTEX_SHADER,uDif,.52f,.45f,.32f,0);return;}if(plein){C3D_FVUnifSet(GPU_VERTEX_SHADER,uAmb,1,1,1,0);C3D_FVUnifSet(GPU_VERTEX_SHADER,uDif,0,0,0,0);}
 	else{C3D_FVUnifSet(GPU_VERTEX_SHADER,uAmb,.56f*nuitA,.50f*nuitA,.62f*nuitA,0);C3D_FVUnifSet(GPU_VERTEX_SHADER,uDif,.62f,.52f,.56f,0);}}
 static void dess(int m,const C3D_Mtx*x){C3D_FVUnifMtx4x4(GPU_VERTEX_SHADER,uMdl,x);C3D_DrawArrays(GPU_TRIANGLES,mods[m].d,mods[m].n);}
 static C3D_Mtx at(float x,float y,float z,float ry,float s){C3D_Mtx m;Mtx_Identity(&m);Mtx_Translate(&m,x,y,z,true);Mtx_RotateY(&m,ry,true);Mtx_Scale(&m,s,s,s);return m;}
@@ -126,12 +126,12 @@ static void dessPerso(const Corps*c,const C3D_Mtx*base,const Pose*p,float voile,
 
 // ------------------------------------------------------------------ état du jeu
 enum{TITRE,JEU,PAUSE,MORT,FLASH,FIN,GALERIE};static int etat=TITRE;static float tEtat,temps,tJeu;
-enum{A_LIBRE,A_COUP,A_TIR,A_ESQ,A_CRI,A_MAL,A_MORT,A_TELE};
+enum{A_LIBRE,A_COUP,A_TIR,A_ESQ,A_CRI,A_MAL,A_MORT,A_TELE,A_OBS};
 static struct{float x,z,a,vx,vz,pv,pvm,cri,t,ph,inv,rech,flash,voile;int act,combo,mun,niv,xp,pieces,tues,qui;bool suite,fait;Pose p;}J1;
-enum{E_VEILLE,E_CHASSE,E_VISE,E_FRAPPE,E_REPOS,E_MAL,E_MORT,E_RIEN};
+enum{E_VEILLE,E_CHASSE,E_VISE,E_FRAPPE,E_REPOS,E_MAL,E_MORT,E_RIEN,E_RONDE};   // E_RONDE : patrouille du souvenir
 typedef struct{float x,z,a,pv,pvm,t,ph,flash,kx,kz,dort,x0,z0;int type,e,att;bool fait;Pose p;}Ennemi;   // type 0 sabre, 1 fusil, 2 lourd
 #define NE 20
-static Ennemi en[NE];static const struct{float dx,z;int t;}DEPS[2][NE]={{{0,32,0},{1.5f,41,1},{-3,53,0},{3.5f,57,1},{-5.5f,62,1},{2.5f,66,0},{-1,80,1},{1.5f,83,0},{-5,121,1},{5,124,1},{0,126,0},{-3,130,0},{0,142,2},{99,0,0},{99,0,0},{99,0,0},{99,0,0},{99,0,0},{99,0,0},{99,0,0}},
+static Ennemi en[NE];static const struct{float dx,z;int t;}DEPS[3][NE]={{{0,32,0},{1.5f,41,1},{-3,53,0},{3.5f,57,1},{-5.5f,62,1},{2.5f,66,0},{-1,80,1},{1.5f,83,0},{-5,121,1},{5,124,1},{0,126,0},{-3,130,0},{0,142,2},{99,0,0},{99,0,0},{99,0,0},{99,0,0},{99,0,0},{99,0,0},{99,0,0}},
 	{{0,24,0},{2,36,1},{-3,38,0},{-6,63,1},{5,67,0},{1,79,1},{-1,85,0},{2,87,0},{-3,130,1},{3,133,0},{0,136,1},{99,0,0},
 	 {99,112,2},{99,0,0},{99,0,0},{99,0,0},{99,0,0},{99,0,0},{99,0,0},{99,0,0}}};
 #define DEP DEPS[zone]
@@ -142,6 +142,12 @@ typedef struct{float x,y,z,t;int v;u32 c;}Nombre;static Nombre no[12];
 static struct{int suite;bool feu[3],lu,ouvert,vuPorte,vuLourd,fini;float gel,angle,refus;bool elior;float tE;}Q;
 // village : étape 0 trouver Vera, 1 cloches, 2 le Sonneur, 3 retourner voir Vera, 4 sortie ouverte
 static struct{int etape,ronde,pos,phase,seq[5],ecl;float t,br[4],bb,porte;bool vague;}V;
+// souvenir (zone 2) : Angel seul, en reconnaissance ; m = points observés (bits 0-3) et Vera (bit 4)
+static struct{int m,quoi;float vu,alerte,grace;}So;
+#define NR 7
+static const float RON[NR][4]={{-4,22,4,31},{-9,49,7,49},{6,67,-8,67},{-4,79,4,89},{-7,97,8,99},{8,119,-7,115},{-3,133,4,126}};   // dx,z -> dx,z
+static float obsX(int i){return i==0?CHEMINS[2][56]+1.3f:i==1?BOUR_X+3.3f:i==2?CHEMINS[2][127]-4.6f:CHEMINS[2][142];}
+static float obsZ(int i){static const float z[4]={56,BOUR_Z,126,142.5f};return z[i];}
 // équipe : 0 Angel, 1 Elior ; J1 est le personnage contrôlé, Co celui qui l'accompagne
 static struct{float pv,pvm,cri,rech,ko;int mun;}St[2];static int tenueE;static float toast;
 static struct{bool la,fait;float x,z,a,ph,t,cd,voile,loin,flash;int act,cib;Pose p;}Co;
@@ -176,8 +182,9 @@ static void chargeZone(int z){zone=z;char n[32];snprintf(n,32,"romfs:/zone%d.bin
 static void place(int i){Ennemi*e=&en[i];memset(e,0,sizeof*e);if(DEP[i].dx>50){e->e=E_RIEN;return;}float z=DEP[i].z;e->type=DEP[i].t;e->x=e->x0=CHEMINS[zone][(int)z]+DEP[i].dx;e->z=e->z0=z;e->a=PI;e->pv=e->pvm=(e->type==2?240:e->type==1?26:36)*(zone?1.45f:1);e->ph=i;
 	if(!libre(e->x,e->z,.4f)){for(float r=.5f;r<4;r+=.5f)for(int k=0;k<8;k++)if(libre(e->x0+r*sinf(k*PI/4),z+r*cosf(k*PI/4),.4f)){e->x=e->x0+=r*sinf(k*PI/4);e->z=e->z0+=r*cosf(k*PI/4);return;}}}
 static void sonneur(void);
+static void rondes(void);
 static void reapp(void){J1.x=repX;J1.z=repZ;J1.a=0;for(int k=0;k<2;k++){St[k].pv=St[k].pvm;St[k].cri=80;St[k].mun=6;St[k].ko=0;}J1.pv=J1.pvm=St[J1.qui].pvm;J1.cri=80;J1.mun=6;cam.ox=cam.oz=0;Co.x=repX+1.2f;Co.z=repZ-1;Co.act=0;J1.act=A_LIBRE;J1.inv=1.5f;J1.vx=J1.vz=0;cam.a=0;memset(ba,0,sizeof ba);for(int i=0;i<NE;i++)if(en[i].e<E_MORT){if(zone&&i==12)sonneur();else place(i);}}
-static void nouveau(void){if(zone)chargeZone(0);memset(&V,0,sizeof V);memset(&J1,0,sizeof J1);memset(&Q,0,sizeof Q);memset(pi_,0,sizeof pi_);memset(pa,0,sizeof pa);memset(St,0,sizeof St);memset(&Co,0,sizeof Co);tenueE=0;St[0].pvm=80;St[1].pvm=90;J1.niv=1;Q.gel=1;for(int i=0;i<NE;i++)place(i);porteG(true);repX=CHEMINS[zone][9];repZ=9;reapp();cam.p=.24f;tJeu=0;}
+static void nouveau(void){if(zone)chargeZone(0);memset(&So,0,sizeof So);memset(&V,0,sizeof V);memset(&J1,0,sizeof J1);memset(&Q,0,sizeof Q);memset(pi_,0,sizeof pi_);memset(pa,0,sizeof pa);memset(St,0,sizeof St);memset(&Co,0,sizeof Co);tenueE=0;St[0].pvm=80;St[1].pvm=90;J1.niv=1;Q.gel=1;for(int i=0;i<NE;i++)place(i);porteG(true);repX=CHEMINS[zone][9];repZ=9;reapp();cam.p=.24f;tJeu=0;}
 static void titre(void){nouveau();J1.x=FEUX_X[0]-2.3f;J1.z=FEUX_Z[0]-1.0f;J1.a=PI+.55f;}
 static void versJeu(void){etat=JEU;tEtat=0;}
 // ------------------------------------------------------------------ sauvegarde (carte SD)
@@ -186,19 +193,28 @@ typedef struct{char m[4];int ver,niv,xp,pieces,tues,qui,tenue;float t,rx,rz,pvm[
 static Sauv sv;static bool svOK;
 static void litSauv(void){svOK=false;FILE*f=fopen(SAUV,"rb");if(!f)return;svOK=fread(&sv,sizeof sv,1,f)==1&&!memcmp(sv.m,"AFM1",4)&&sv.ver==(int)sizeof(Sauv);fclose(f);}
 static void sauve(void){memset(&sv,0,sizeof sv);memcpy(sv.m,"AFM1",4);sv.ver=sizeof(Sauv);sv.niv=J1.niv;sv.xp=J1.xp;sv.pieces=J1.pieces;sv.tues=J1.tues;sv.qui=J1.qui;sv.tenue=tenueE;sv.t=tJeu;sv.rx=repX;sv.rz=repZ;sv.pvm[0]=St[0].pvm;sv.pvm[1]=St[1].pvm;
-	memcpy(sv.feu,Q.feu,3);sv.lu=Q.lu;sv.ouvert=Q.ouvert;sv.vuPorte=Q.vuPorte;sv.vuLourd=Q.vuLourd;sv.elior=Q.elior;sv.zone=zone;sv.etape=V.etape;sv.ecl=V.ecl;for(int i=0;i<NE;i++)sv.mort[i]=en[i].e>=E_MORT;
+	memcpy(sv.feu,Q.feu,3);sv.lu=Q.lu;sv.ouvert=Q.ouvert;sv.vuPorte=Q.vuPorte;sv.vuLourd=Q.vuLourd;sv.elior=Q.elior;sv.zone=zone;sv.etape=zone==2?So.m:V.etape;sv.ecl=V.ecl;for(int i=0;i<NE;i++)sv.mort[i]=en[i].e>=E_MORT;
 	mkdir("sdmc:/3ds",0777);mkdir("sdmc:/3ds/AngelFreezingMemory",0777);FILE*f=fopen(SAUV,"wb");bool ok=f&&fwrite(&sv,sizeof sv,1,f)==1;if(f)ok=!fclose(f)&&ok;svOK=ok;toast=ok?2.5f:-2.5f;J("sauvegarde %d z=%.0f",ok,repZ);}
 static void apparait(int i,int t,float x,float z){Ennemi*e=&en[i];memset(e,0,sizeof*e);e->type=t;for(int k=0;k<9;k++){e->x=x+(k?1.5f*sinf(k*PI/4):0);e->z=z+(k?1.5f*cosf(k*PI/4):0);if(libre(e->x,e->z,.4f))break;}e->x0=e->x;e->z0=e->z;e->a=PI;e->pv=e->pvm=t==2?380:t==1?38:52;e->ph=i;e->e=E_CHASSE;}
+static void rondes(void){for(int i=0;i<NE;i++)en[i].e=E_RIEN;for(int i=0;i<NR;i++){Ennemi*e=&en[i];memset(e,0,sizeof*e);e->type=i%3==2?0:1;e->e=E_RONDE;e->x=CHEMINS[2][(int)RON[i][1]]+RON[i][0];e->z=RON[i][1];e->pv=e->pvm=99;e->ph=i;}}
 static void sonneur(void){apparait(12,2,BOUR_X+4,BOUR_Z);}
-static void charge(void){nouveau();if(sv.zone){chargeZone(sv.zone);for(int i=0;i<NE;i++)place(i);porteG(true);}V.etape=sv.etape;V.ecl=sv.ecl;V.porte=V.etape>=4?1.75f:0;if(V.etape>=4)porteG(false);J1.niv=sv.niv;J1.xp=sv.xp;J1.pieces=sv.pieces;J1.tues=sv.tues;J1.qui=sv.qui;tenueE=sv.tenue;tJeu=sv.t;repX=sv.rx;repZ=sv.rz;St[0].pvm=sv.pvm[0];St[1].pvm=sv.pvm[1];
+static void charge(void){nouveau();if(sv.zone){chargeZone(sv.zone);if(zone==1)for(int i=0;i<NE;i++)place(i);porteG(true);}if(zone==2){So.m=sv.etape;sv.etape=5;}V.etape=sv.etape;V.ecl=sv.ecl;V.porte=V.etape>=4?1.75f:0;if(V.etape>=4)porteG(false);J1.niv=sv.niv;J1.xp=sv.xp;J1.pieces=sv.pieces;J1.tues=sv.tues;J1.qui=sv.qui;tenueE=sv.tenue;tJeu=sv.t;repX=sv.rx;repZ=sv.rz;St[0].pvm=sv.pvm[0];St[1].pvm=sv.pvm[1];
 	memcpy(Q.feu,sv.feu,3);Q.lu=sv.lu;Q.ouvert=sv.ouvert;Q.vuPorte=sv.vuPorte;Q.vuLourd=sv.vuLourd;Q.elior=Co.la=sv.elior;if(Q.ouvert){Q.suite=3;Q.gel=0;Q.angle=1.75f;if(!zone)porteG(false);}else{memset(Q.feu,0,3);}
-	for(int i=0;i<NE;i++)if(sv.mort[i])en[i].e=E_RIEN;if(zone&&V.etape==2)sonneur();reapp();J("partie chargee z=%.0f niv=%d",J1.z,J1.niv);}
+	for(int i=0;i<NE;i++)if(sv.mort[i])en[i].e=E_RIEN;if(zone&&V.etape==2)sonneur();if(zone==2){V.etape=0;rondes();Co.la=false;So.grace=3;}reapp();J("partie chargee z=%.0f niv=%d",J1.z,J1.niv);}
 static void finMem(void){etat=FIN;tEtat=0;J("FIN atteinte t=%.0f niv=%d tues=%d",tJeu,J1.niv,J1.tues);}
 static void vaVillage(void){chargeZone(1);memset(&V,0,sizeof V);memset(ba,0,sizeof ba);memset(pi_,0,sizeof pi_);memset(pa,0,sizeof pa);for(int i=0;i<NE;i++)place(i);porteG(true);repX=CHEMINS[1][6];repZ=6;reapp();J1.act=A_LIBRE;cam.p=.24f;versJeu();sauve();dlg("village",NULL);}
 static void vers2(void){V.etape=1;V.ronde=V.pos=0;V.phase=0;V.t=0;repX=J1.x;repZ=J1.z;sauve();}
 static void cle(void){V.etape=4;porteG(false);son(S_IMPACT,.7f);for(int k=0;k<2;k++)St[k].pvm+=10;J1.pvm=St[J1.qui].pvm;repX=J1.x;repZ=J1.z;sauve();}
 static void eclTous(void){for(int k=0;k<2;k++)St[k].pvm+=20;J1.pvm=St[J1.qui].pvm;J1.pv=J1.pvm;son(S_NIVEAU,1);sauve();J("recompense pvm %.0f",J1.pvm);}
-static void flash_(void){etat=FLASH;tEtat=0;son(S_CRISTAL,1);}
+static const char*flS;static void(*flF)(void);
+static void flashVers(const char*s,void(*f)(void)){etat=FLASH;tEtat=0;flS=s;flF=f;son(S_CRISTAL,1);}
+static void flash_(void){flashVers("fin",vaVillage);}
+static void vaSouvenir(void){ // Angel seul : Elior disparaît le temps du souvenir
+	if(J1.qui){St[1].pv=J1.pv;J1.qui=0;}Co.la=false;chargeZone(2);memset(&So,0,sizeof So);V.etape=0;memset(V.br,0,sizeof V.br);V.bb=0;V.porte=1.75f;porteG(false);memset(ba,0,sizeof ba);memset(pi_,0,sizeof pi_);memset(pa,0,sizeof pa);rondes();
+	repX=CHEMINS[2][6];repZ=6;reapp();J1.act=A_LIBRE;cam.p=.24f;versJeu();sauve();dlg("reco",NULL);}
+static void finSouv(void){Co.la=Q.elior;finMem();}
+static void versSouvenir(void){flashVers("souvenir",vaSouvenir);}
+static void versReveil(void){flashVers("reveil",finSouv);}
 
 // ------------------------------------------------------------------ combat
 static void gagneXP(int n){J1.xp+=n;while(J1.xp>=xpMax()){J1.xp-=xpMax();J1.niv++;for(int k=0;k<2;k++){St[k].pvm+=12;if(!St[k].ko){St[k].pv=St[k].pvm;St[k].cri=100;}}J1.pvm=J1.pv=St[J1.qui].pvm;J1.cri=100;son(S_NIVEAU,.9f);gerbe(J1.x,sol(J1.x,J1.z)+1,J1.z,26,4,.22f,0xFF5078FF,true);J("niveau %d",J1.niv);}}
@@ -243,6 +259,10 @@ static void robot(void){                       // joue tout seul pour vérifier 
 		if(!J1.qui&&J1.pv<J1.pvm*.4f&&J1.cri>25){E.cri=true;return;}
 		if((e->e==E_FRAPPE||e->e==E_VISE)&&d<4&&e->t>.25f&&J1.act!=A_ESQ&&cd<0){E.act=true;E.x=-dx/d;E.z=-dz/d;cd=1.2f;return;}
 		if(d>1.7f){E.x=dx/d;E.z=dz/d;if(d>4&&J1.mun>0&&fmodf(tk,.5f)<.035f)E.tir=true;}else E.coup=fmodf(tk,.2f)<.035f;
+	}else if(zone==2){static float at_;float tx,tz,dx,dz,b=1e9;tx=PORTE_X;tz=155;if(J1.act==A_OBS)return;
+		for(int i=0;i<5;i++)if(!(So.m>>i&1)){float X=i<4?obsX(i):VERA_X-1.2f,Z=i<4?obsZ(i):VERA_Z;if(Z<b){b=Z;tx=X;tz=Z;}}
+		if(inter){E.act=fmodf(tk,.4f)<.035f;return;}if(So.vu>.25f)at_=.9f;if(at_>0){at_-=1/30.f;float q=99,X=0,Z=1;for(int i=0;i<NR;i++){float x=J1.x-en[i].x,z=J1.z-en[i].z,d=hypotf(x,z);if(d<q){q=d;X=x/d;Z=z/d;}}E.x=X;E.z=Z;return;}
+		vise(tx,tz,&dx,&dz);float d=hypotf(dx,dz)+.01f;E.x=dx/d;E.z=dz/d;
 	}else if(zone){float tx=J1.x,tz=J1.z,dx,dz;
 		if(V.etape==0||V.etape==3){tx=VERA_X;tz=VERA_Z;}else if(V.etape==1){if(V.phase==2){static bool f2;int k=V.seq[V.pos];if(V.ronde==1&&!f2){k=(k+1)&3;if(inter==10+k&&fmodf(tk,.4f)<.035f)f2=true;}tx=CLOX[k];tz=CLOZ[k]-1.1f;if(inter==10+k){E.act=fmodf(tk,.4f)<.035f;return;}}else{tx=BOUR_X+4;tz=BOUR_Z;}}
 		else if(V.etape==4){float b=1e9;tx=PORTE_X;tz=155;for(int i=0;i<5;i++)if(!(V.ecl>>i&1)){float q=hypotf(ECLX[i]-J1.x,ECLZ[i]-J1.z);if(q<b){b=q;tx=ECLX[i];tz=ECLZ[i];}}}
@@ -271,7 +291,9 @@ static void entrees(void){
 static void majJoueur(float dt){
 	J1.t+=dt;J1.inv-=dt;J1.flash-=dt;float n=hypotf(E.x,E.z);Pose c={0};c.pg[0]=c.pg[1]=1.05f;float vit=0;
 	// objet à portée
-	inter=0;if(J1.act==A_LIBRE&&zone==1){if(hypotf(J1.x-VERA_X,J1.z-VERA_Z)<2.1f&&(V.etape==0||V.etape==3||V.etape==4))inter=6;if(V.etape==1&&V.phase==2)for(int i=0;i<4;i++)if(hypotf(J1.x-CLOX[i],J1.z-CLOZ[i])<1.7f)inter=10+i;}
+	if(zone==2){E.coup=E.tir=E.cri=E.chg=E.ten=false;}
+	inter=0;if(J1.act==A_LIBRE&&zone==2){for(int i=0;i<4;i++)if(!(So.m>>i&1)&&hypotf(J1.x-obsX(i),J1.z-obsZ(i))<1.8f)inter=20+i;if(!(So.m&16)&&hypotf(J1.x-VERA_X,J1.z-VERA_Z)<2.1f)inter=7;}
+	else if(J1.act==A_LIBRE&&zone==1){if(hypotf(J1.x-VERA_X,J1.z-VERA_Z)<2.1f&&(V.etape==0||V.etape==3||V.etape==4))inter=6;if(V.etape==1&&V.phase==2)for(int i=0;i<4;i++)if(hypotf(J1.x-CLOX[i],J1.z-CLOZ[i])<1.7f)inter=10+i;}
 	else if(J1.act==A_LIBRE&&!zone){if(hypotf(J1.x-INDICE_X,J1.z-INDICE_Z)<1.9f)inter=1;for(int i=0;i<3;i++)if(!Q.feu[i]&&!Q.ouvert&&hypotf(J1.x-BX[i],J1.z-BZ[i])<1.6f)inter=2+i;if(!Q.fini&&hypotf(J1.x-MEMX,J1.z-MEMZ)<2&&en[12].e>=E_MORT)inter=5;}
 	if(J1.mun<=0){J1.rech-=dt;if(J1.rech<=0){J1.mun=6;son(S_BIP,.5f);}}
 	bool agit=J1.act==A_LIBRE||(J1.act==A_COUP&&J1.t>.26f);const bool el=J1.qui==1;
@@ -280,6 +302,8 @@ static void majJoueur(float dt){
 	if(E.chg&&change(false))return;
 	if(E.act&&inter&&J1.act==A_LIBRE){J("action %d",inter);
 		if(inter==6){if(V.etape==0)dlg("vera1",vers2);else if(V.etape==3)dlg("vera2",cle);else dlg("vera3",NULL);}
+		else if(inter==7){So.m|=16;repX=J1.x;repZ=J1.z;sauve();dlg("vera_ete",NULL);}
+		else if(inter>=20){So.quoi=inter-20;J1.act=A_OBS;J1.t=0;J1.vx=J1.vz=0;}
 		else if(inter>=10){int k=inter-10;V.br[k]=1;son(S_CL0+k,1);gerbe(CLOX[k],sol(CLOX[k],CLOZ[k])+1.7f,CLOZ[k],8,2,.3f,0xFFC060FF,true);
 			if(V.seq[V.pos]==k){if(++V.pos>=3+V.ronde){V.ronde++;V.phase=0;V.t=-1.2f;V.pos=0;J("ronde %d",V.ronde);if(V.ronde==1){V.vague=true;static const int TY[3]={0,1,0};for(int i=0;i<3;i++)apparait(13+i,TY[i],CLOX[i]*1.f,CLOZ[i]+(i<2?-5:4));dlg("vague",NULL);}
 				if(V.ronde>=3){V.etape=2;sonneur();repX=J1.x;repZ=J1.z;sauve();son(S_BOURDON,1);dlg("sonneur",NULL);}}}
@@ -303,6 +327,8 @@ static void majJoueur(float dt){
 	case A_LIBRE:{vit=n*4.6f;if(n>.05f){float d=angd(J1.a,atan2f(E.x,E.z));J1.a+=d*fminf(1,dt*13);float av=J1.ph;J1.ph+=dt*(4.5f+6.5f*n);if((int)(av/PI)!=(int)(J1.ph/PI)){son(S_PAS,.5f);for(int i=0;i<2;i++)part(J1.x,sol(J1.x,J1.z)+.08f,J1.z,hasard(-.8f,.8f),hasard(.4f,1),hasard(-.8f,.8f),.4f,.2f,-3,0xE8E4FF90,T_HALO,false);}course(&c,J1.ph,n);c.pg[0]=c.pg[1]=1.0f+.3f*n;c.ar[0]=c.ar[1]=.28f;}
 		else{float s=sinf(temps*2);c.bas=-.015f+.008f*s;c.lp[0]=.10f;c.lp[1]=-.08f;c.lk[0]=c.lk[1]=.08f;c.ap[0]=.05f+.03f*s;c.ap[1]=.02f+.03f*s;c.ae[0]=c.ae[1]=.28f;c.ar[0]=c.ar[1]=.2f;c.hx=.02f*s;c.hy=.18f*sinf(temps*.6f);}
 		J1.vx=lerp(J1.vx,E.x*4.6f,fminf(1,dt*12));J1.vz=lerp(J1.vz,E.z*4.6f,fminf(1,dt*12));}break;
+	case A_OBS:J1.vx=J1.vz=0;c.bas=-.40f;c.lp[0]=1.4f;c.lk[0]=1.5f;c.lp[1]=.1f;c.lk[1]=1.6f;c.tx=.2f;c.ap[0]=c.ap[1]=1.9f;c.ae[0]=c.ae[1]=1.9f;c.ar[0]=c.ar[1]=-.25f;c.hy=.5f*sinf(J1.t*3);
+		if(J1.t>1.7f){char k[8];snprintf(k,8,"obs%d",So.quoi);So.m|=1<<So.quoi;J1.act=A_LIBRE;repX=J1.x;repZ=J1.z;son(S_NIVEAU,.5f);J("observe %d",So.quoi);sauve();dlg(k,NULL);}break;
 	case A_TELE:c.bas=-.2f;c.tx=.3f;c.lp[0]=.6f;c.lp[1]=-.4f;c.lk[0]=.7f;c.lk[1]=.5f;c.ap[0]=c.ap[1]=-.5f;c.ar[0]=c.ar[1]=.6f;if(J1.t>.16f)J1.act=A_LIBRE;break;
 	case A_COUP:{static const float DV[2][3]={{.36f,.36f,.56f},{.28f,.28f,.50f}},DD[2][3]={{10,10,18},{12,12,24}};const float*DU=DV[el],*DG=DD[el];float u=J1.t/DU[J1.combo],s=clampf((J1.t-.07f)/.13f,0,1);s=s*s*(3-2*s);
 		c.bas=-.08f;c.lp[0]=.55f;c.lp[1]=-.5f;c.lk[0]=.45f;c.lk[1]=.3f;c.tx=.18f;
@@ -325,7 +351,7 @@ static void majJoueur(float dt){
 	case A_MORT:J1.vx=J1.vz=0;c.bas=-.55f;c.tx=.8f;c.hx=.6f;c.lp[0]=c.lp[1]=.2f;c.lk[0]=c.lk[1]=1.9f;c.ap[0]=c.ap[1]=.3f;c.pg[0]=c.pg[1]=1.5f;if(J1.t>1.6f){etat=MORT;tEtat=0;}break;}
 	mele(&J1.p,&c,fminf(1,dt*(J1.act==A_COUP?32:J1.act==A_LIBRE?14:20)));J1.voile=lerp(J1.voile,clampf(hypotf(J1.vx,J1.vz)*.07f,0,.65f)+.05f*sinf(temps*3),fminf(1,dt*6));
 	glisse(&J1.x,&J1.z,J1.vx*dt,J1.vz*dt,.35f);
-	if(zone&&V.etape>=3){float dx=J1.x-VERA_X,dz=J1.z-VERA_Z,d=hypotf(dx,dz);if(d<1.05f){if(d<.05f)dx=-1,dz=0,d=1;J1.x=VERA_X+dx/d*1.05f;J1.z=VERA_Z+dz/d*1.05f;}}
+	if(zone&&(V.etape>=3||zone==2)){float dx=J1.x-VERA_X,dz=J1.z-VERA_Z,d=hypotf(dx,dz);if(d<1.05f){if(d<.05f)dx=-1,dz=0,d=1;J1.x=VERA_X+dx/d*1.05f;J1.z=VERA_Z+dz/d*1.05f;}}
 	if(!zone)for(int i=0;i<3;i++){float dx=J1.x-BX[i],dz=J1.z-BZ[i],d=hypotf(dx,dz);if(d<.7f&&d>.01f){J1.x=BX[i]+dx/d*.7f;J1.z=BZ[i]+dz/d*.7f;}}
 	(void)vit;
 }
@@ -351,7 +377,7 @@ static void arriveE(void){ // Elior se téléporte en plein combat
 	for(int i=0;i<NE;i++){Ennemi*e=&en[i];float x=e->x-Co.x,z=e->z-Co.z,q=hypotf(x,z)+.01f;if(e->e<E_MORT&&e->type!=2&&q<6){e->kx=x/q*11;e->kz=z/q*11;e->e=E_MAL;e->t=-.6f;}}
 	memset(ba,0,sizeof ba);dlg("elior",sauve);}
 static void majEnnemi(Ennemi*e,float dt){
-	if(e->e==E_RIEN)return;e->t+=dt;e->flash-=dt;float dx=J1.x-e->x,dz=J1.z-e->z,d=hypotf(dx,dz)+.001f,dir=atan2f(dx,dz);Pose c={0};float vx=0,vz=0,v=0;
+	if(e->e>=E_RIEN)return;e->t+=dt;e->flash-=dt;float dx=J1.x-e->x,dz=J1.z-e->z,d=hypotf(dx,dz)+.001f,dir=atan2f(dx,dz);Pose c={0};float vx=0,vz=0,v=0;
 	bool vif=J1.act!=A_MORT&&etat==JEU;float vm=e->type==2?1.9f:e->type==1?2.5f:3.4f;
 	switch(e->e){
 	case E_VEILLE:if(vif&&d<(e->type==2?12:10.5f)&&!(e->type==2&&!zone&&J1.z<133)){for(int i=0;i<NE;i++){Ennemi*o=&en[i];if(o->e==E_VEILLE&&o->type!=2&&hypotf(o->x-e->x,o->z-e->z)<7){o->e=E_CHASSE;o->t=hasard(0,.4f);}}e->e=E_CHASSE;e->t=0;nombre(e->x,sol(e->x,e->z)+2.3f,e->z,-1,C2D_Color32(255,60,60,255));if(e->type==2&&!zone&&!Q.vuLourd){Q.vuLourd=true;dlg("lourd",NULL);}}break;
@@ -380,7 +406,23 @@ static void majEnnemi(Ennemi*e,float dt){
 	mele(&e->p,&c,fminf(1,dt*(e->e==E_FRAPPE?26:11)));
 }
 static bool combat(void){for(int i=0;i<NE;i++)if(en[i].e>E_VEILLE&&en[i].e<E_MORT)return true;return false;}
+static bool voit(float x,float z,float X,float Z){float d=hypotf(X-x,Z-z);int n=d*3+1;for(int i=1;i<n;i++)if(case_(x+(X-x)*i/n,z+(Z-z)*i/n)&2)return false;return true;}
+#define CONE 7.5f
+static void majSouvenir(float dt){
+	bool vu=false;float mx=0;
+	for(int i=0;i<NR;i++){Ennemi*e=&en[i];const float*R=RON[i];int k=e->att?2:0;float tx=CHEMINS[2][(int)R[k+1]]+R[k],tz=R[k+1],dx=tx-e->x,dz=tz-e->z,d=hypotf(dx,dz)+.01f;Pose c={0};e->t+=dt;
+		if(e->dort>0){e->dort-=dt;float s=sinf(e->t*1.6f);c.hy=.7f*s;e->a+=cosf(e->t*1.6f)*dt*.8f;c.lp[0]=.1f;c.lp[1]=-.1f;c.lk[0]=c.lk[1]=.08f;if(e->dort<=0)e->att^=1;}
+		else{float a=angd(e->a,atan2f(dx,dz));e->a+=a*fminf(1,dt*4);float x=e->x,z=e->z,v=fabsf(a)<.7f?1.55f:0;glisse(&e->x,&e->z,sinf(e->a)*v*dt,cosf(e->a)*v*dt,.35f);if(v>0&&hypotf(e->x-x,e->z-z)<v*dt*.3f)e->kx+=dt;else e->kx=0;
+			if(d<.5f||e->kx>.8f){e->dort=1.8f;e->t=0;e->kx=0;}e->ph+=dt*5;course(&c,e->ph,v>0?.15f:0);}
+		if(e->type==1){c.ap[1]=.55f;c.ae[1]=.9f;c.ar[1]=-.1f;c.ap[0]=.9f;c.ae[0]=.6f;c.ar[0]=-.45f;c.pg[1]=.35f;}else c.pg[1]=1.1f;mele(&e->p,&c,fminf(1,dt*10));
+		float X=J1.x-e->x,Z=J1.z-e->z,q=hypotf(X,Z)+.01f;if((q<CONE&&fabsf(angd(e->a,atan2f(X,Z)))<.47f&&voit(e->x,e->z,J1.x,J1.z))||q<1.2f){vu=true;mx=fmaxf(mx,1.f+(1-q/CONE)*2.2f);}}
+	So.grace-=dt;if(So.grace>0)vu=false;float av=So.vu;So.vu=clampf(So.vu+(vu?mx*dt:-dt*.5f),0,1);if(av<.05f&&So.vu>=.05f)son(S_BIP,1);
+	if(So.vu>=1){So.vu=0;So.alerte=2.5f;son(S_RATE,1);son(S_MAL,.6f);J("repere en %.0f %.0f",J1.x,J1.z);J1.x=repX;J1.z=repZ;J1.act=A_LIBRE;J1.vx=J1.vz=0;cam.ox=cam.oz=0;tEtat=0;rondes();So.grace=3;}
+	So.alerte-=dt;Q.refus-=dt;
+	if(So.m==31&&J1.z>150)dlg("mission",versReveil);else if(So.m!=31&&J1.z>145&&Q.refus<=0){Q.refus=8;dlg("pas_fini",NULL);}
+}
 static void majVillage(float dt){
+	if(zone==2){majSouvenir(dt);return;}
 	for(int i=0;i<4;i++)V.br[i]=fmaxf(0,V.br[i]-dt*.9f);V.bb=fmaxf(0,V.bb-dt*.3f);
 	for(int i=0;i<5;i++)if(!(V.ecl>>i&1)&&hypotf(J1.x-ECLX[i],J1.z-ECLZ[i])<1.1f){V.ecl|=1<<i;son(S_CRISTAL,.8f);gerbe(ECLX[i],sol(ECLX[i],ECLZ[i])+.7f,ECLZ[i],20,3,.3f,0xFF5078FF,true);gagneXP(20);J("eclat %d total %d",i,__builtin_popcount(V.ecl));dlg(V.ecl==31?"eclats":"eclat",V.ecl==31?eclTous:NULL);if(V.ecl!=31)sauve();}
 	if(V.etape==0){V.t+=dt;if(V.t>7){V.t=0;V.bb=1;float d=hypotf(J1.x-BOUR_X,J1.z-BOUR_Z);son(S_BOURDON,clampf(1.15f-d/130,.15f,.9f));}}  // la cloche sonne toute seule
@@ -389,7 +431,7 @@ static void majVillage(float dt){
 		else if(V.phase==1){V.t+=dt;if(V.t>.85f){V.t=0;V.pos++;if(V.pos>=3+V.ronde){V.phase=2;V.pos=0;}else{int k=V.seq[V.pos];V.br[k]=1;V.bb=.6f;son(S_CL0+k,.9f);}}}
 		else if(d>19){V.phase=0;V.pos=0;V.t=0;}}
 	if(V.etape==2&&en[12].e>=E_MORT){V.etape=3;repX=J1.x;repZ=J1.z;sauve();dlg("silence",NULL);}
-	if(V.etape>=4){V.porte=fminf(1.75f,V.porte+dt*.8f);if(J1.z>152&&J1.act!=A_MORT){dlg("sortie",finMem);}}
+	if(V.etape>=4){V.porte=fminf(1.75f,V.porte+dt*.8f);if(J1.z>152&&J1.act!=A_MORT){dlg("sortie",versSouvenir);}}
 	else if(J1.z>143&&V.t>=0&&Q.refus<=0&&!combat()){Q.refus=9;dlg("fermee",NULL);}
 	Q.refus-=dt;
 	if(!combat()){if(J1.z>45&&repZ<45){repZ=45;repX=CHEMINS[zone][45];sauve();}if(J1.z>91&&repZ<91){repZ=91;repX=CHEMINS[zone][91];sauve();}}
@@ -414,7 +456,13 @@ static void majPart(float dt){for(int i=0;i<260;i++){Part*p=&pa[i];if(p->t>=p->d
 static void majCam(float dt){
 #ifdef PHOTO
 	{static const float P[6][5]={{VERA_X-2.6f,VERA_Z-.6f,1.5f,VERA_X,1.05f},{34,96,3.2f,BOUR_X,4.2f},{33,46,3.4f,VERA_X-2,1.2f},{36,120,5.5f,BOUR_X-2,3.5f},{BOUR_X+9,BOUR_Z-6,2.4f,BOUR_X+2,2.2f},{32,3,2.2f,33,1.8f}};static const float Z[6]={VERA_Z,BOUR_Z,VERA_Z+2,BOUR_Z,BOUR_Z+2,30};
-	int k=(int)(temps/2.2f)%6;if(!zone){chargeZone(1);V.etape=3;V.t=-99;Q.elior=Co.la=true;etat=JEU;tEtat=2;D.on=false;}V.br[k&3]=.6f;J1.x=33;J1.z=k<3?60:100;cam.x=P[k][0];cam.z=P[k][1];cam.y=sol(cam.x,cam.z)+P[k][2];cam.a=atan2f(P[k][3]-cam.x,Z[k]-cam.z);cam.p=P[k][4];return;}
+	int k=(int)(temps/2.2f)%6;if(!zone){
+#if PHOTO==2
+		chargeZone(2);rondes();So.grace=1e9f;V.porte=1.75f;porteG(false);etat=JEU;tEtat=2;D.on=false;
+#else
+		chargeZone(1);V.etape=3;V.t=-99;Q.elior=Co.la=true;etat=JEU;tEtat=2;D.on=false;
+#endif
+	}V.br[k&3]=.6f;J1.x=33;J1.z=k<3?60:100;cam.x=P[k][0];cam.z=P[k][1];cam.y=sol(cam.x,cam.z)+P[k][2];cam.a=atan2f(P[k][3]-cam.x,Z[k]-cam.z);cam.p=P[k][4];return;}
 #endif
 #ifdef VUE
 	if(etat==TITRE){float a=PI+.55f+((int)(temps/1.0f)%5)*.785f;cam.x=J1.x+sinf(a)*VUE;cam.z=J1.z+cosf(a)*VUE;cam.y=sol(J1.x,J1.z)+1.25f;cam.a=a+PI;return;}
@@ -445,19 +493,21 @@ static int nOmb,nAlp,nAdd;
 static void prepDyn(void){ // ombres, puis alpha, puis additif
 	dynB^=1;dynN=0;float rx=-cosf(cam.a),rz=sinf(cam.a);u8 c[4]={8,2,8,150};
 #define OMB(X,Z,R) {float g0=sol(X,Z);float px=sol((X)+.4f,Z)-sol((X)-.4f,Z),pz=sol(X,(Z)+.4f)-sol(X,(Z)-.4f);v6(X,g0+.05f,Z,R,px/.8f*(R),0,0,pz/.8f*(R),R,T_HALO,c);}
-	OMB(J1.x,J1.z,.75f);if(Co.la&&etat!=TITRE&&etat!=GALERIE)OMB(Co.x,Co.z,.75f);for(int i=0;i<NE;i++)if(en[i].e<=E_MORT&&hypotf(en[i].x-cam.x,en[i].z-cam.z)<30)OMB(en[i].x,en[i].z,en[i].type==2?1.1f:.75f);if(!zone)for(int i=0;i<3;i++)OMB(BX[i],BZ[i],.9f);if(zone&&V.etape>=3)OMB(VERA_X,VERA_Z,.7f);nOmb=dynN;
+	OMB(J1.x,J1.z,.75f);if(Co.la&&etat!=TITRE&&etat!=GALERIE)OMB(Co.x,Co.z,.75f);for(int i=0;i<NE;i++)if((en[i].e<=E_MORT||en[i].e==E_RONDE)&&hypotf(en[i].x-cam.x,en[i].z-cam.z)<30)OMB(en[i].x,en[i].z,en[i].type==2?1.1f:.75f);if(!zone)for(int i=0;i<3;i++)OMB(BX[i],BZ[i],.9f);if(zone&&(V.etape>=3||zone==2))OMB(VERA_X,VERA_Z,.7f);nOmb=dynN;
 	for(int pass=0;pass<2;pass++){for(int i=0;i<260;i++){Part*p=&pa[i];if(p->t>=p->d||p->add!=pass)continue;float k=1-p->t/p->d;memcpy(c,p->c,4);c[3]=c[3]*k;float s=p->s*(p->tx==T_BLANC?.5f+.5f*k:1);v6(p->x,p->y,p->z,rx*s,0,rz*s,0,s,0,p->tx,c);}
 		if(!pass){ // neige qui tombe
-			u8 n[4]={236,228,246,210};for(int i=0;i<170;i++){float h=i*7.31f,v=1.3f+fmodf(i*.37f,1);float x=cam.x+fmodf(h*3.7f+temps*1.6f+sinf(temps+h)*.5f-cam.x+4096,20)-10,z=cam.z+fmodf(h*5.3f+temps*.4f-cam.z+4096,20)-10,y=cam.y+6-fmodf(h+temps*v+cam.y,9);float s=.022f+.012f*(i%3);v6(x,y,z,rx*s,0,rz*s,0,s,0,T_ROND,n);}nAlp=dynN-nOmb;}
+			u8 n[4]={236,228,246,210};if(zone==2){n[0]=255;n[1]=226;n[2]=150;n[3]=150;}for(int i=0;i<(zone==2?45:170);i++){float h=i*7.31f,v=(1.3f+fmodf(i*.37f,1))*(zone==2?.15f:1);float x=cam.x+fmodf(h*3.7f+temps*1.6f+sinf(temps+h)*.5f-cam.x+4096,20)-10,z=cam.z+fmodf(h*5.3f+temps*.4f-cam.z+4096,20)-10,y=cam.y+6-fmodf(h+temps*v+cam.y,9);float s=.022f+.012f*(i%3);v6(x,y,z,rx*s,0,rz*s,0,s,0,T_ROND,n);}nAlp=dynN-nOmb;}
 		else{
 			for(int i=0;i<32;i++)if(ba[i].t>0){Balle*b=&ba[i];float v=hypotf(b->vx,b->vz);u8 q[4]={255,b->moi?120:60,b->moi?200:40,255};v6(b->x,b->y,b->z,b->vx/v*.45f,0,b->vz/v*.45f,0,.07f,0,T_HALO,q);v6(b->x,b->y,b->z,rx*.16f,0,rz*.16f,0,.16f,0,T_HALO,q);}
 			for(int i=0;i<NE;i++){Ennemi*e=&en[i];if(e->type==1&&e->e==E_VISE){float a=clampf(e->t/.95f,0,1),y=sol(e->x,e->z)+1.3f,l=6;u8 q[4]={255,30,40,40+170*a};float sx=e->x+sinf(e->a)*1.1f-cosf(e->a)*.14f,sz=e->z+cosf(e->a)*1.1f+sinf(e->a)*.14f;v6(sx+sinf(e->a)*l,y,sz+cosf(e->a)*l,sinf(e->a)*l,0,cosf(e->a)*l,0,.025f,0,T_BLANC,q);}
 				if(e->e==E_VISE&&e->type!=1){float a=e->t*2;u8 q[4]={255,40,40,120};v6(e->x,sol(e->x,e->z)+1.2f,e->z,rx*(.6f+a),0,rz*(.6f+a),0,.6f+a,0,T_HALO,q);}}
 			for(int i=zone?3:0;i<4;i++){bool f=i==3||Q.feu[i];if(!f)continue;float x=i==3?FEUX_X[zone]:BX[i],z=i==3?FEUX_Z[zone]:BZ[i],y=sol(x,z)+(i==3?.5f:1.4f),s=1.5f+.12f*sinf(temps*11+i);u8 q[4]={255,90,30,90};v6(x,y,z,rx*s,0,rz*s,0,s,0,T_HALO,q);}
+			if(zone==2){for(int i=0;i<NR;i++){Ennemi*e=&en[i];if(hypotf(e->x-cam.x,e->z-cam.z)>26)continue;float a=e->a,sx=sinf(a),cz=cosf(a);u8 q[4]={255,40,30,120};for(int k=0;k<8;k++){float rr=.9f+k*.9f,l=rr*.46f;q[3]=95-k*8;float x=e->x+sx*rr,z=e->z+cz*rr;if(!voit(e->x,e->z,x,z))break;v6(x,sol(x,z)+.09f,z,-cz*l,0,sx*l,sx*.45f,0,cz*.45f,T_BLANC,q);}}
+				for(int i=0;i<4;i++)if(!(So.m>>i&1)){float x=obsX(i),z=obsZ(i),s=.5f+.08f*sinf(temps*3);u8 q[4]={120,220,255,200};v6(x,sol(x,z)+1.9f+.1f*sinf(temps*2),z,rx*s,0,rz*s,0,s,0,T_HALO,q);s=1.5f;q[3]=70;v6(x,sol(x,z)+.1f,z,s,0,0,0,0,s,T_HALO,q);}}
 			if(ondeT>0){float s=(1-ondeT/.5f)*3.4f+.3f;u8 q[4]={255,70,70,200*ondeT/.5f};float y=sol(ondeX,ondeZ)+.12f;for(int k=0;k<18;k++){float a=k*PI/9;v6(ondeX+sinf(a)*s,y+.12f,ondeZ+cosf(a)*s,cosf(a)*.6f,0,-sinf(a)*.6f,0,.3f,0,T_HALO,q);}}
 			if(zone){for(int i=0;i<4;i++)if(V.br[i]>0){u8 q[4]={255,190,90,220*V.br[i]};float s=.6f+1.3f*(1-V.br[i])+.5f;v6(CLOX[i],sol(CLOX[i],CLOZ[i])+1.7f,CLOZ[i],rx*s,0,rz*s,0,s,0,T_HALO,q);}
 				if(V.bb>0){u8 q[4]={255,190,90,150*V.bb};float s=2.6f;v6(BOUR_X,sol(BOUR_X,BOUR_Z)+7.6f,BOUR_Z,rx*s,0,rz*s,0,s,0,T_HALO,q);}
-				for(int i=0;i<5;i++)if(!(V.ecl>>i&1)){u8 q[4]={255,50,80,110};float s=.7f+.1f*sinf(temps*3+i);v6(ECLX[i],sol(ECLX[i],ECLZ[i])+.75f,ECLZ[i],rx*s,0,rz*s,0,s,0,T_HALO,q);}}
+				if(zone==1)for(int i=0;i<5;i++)if(!(V.ecl>>i&1)){u8 q[4]={255,50,80,110};float s=.7f+.1f*sinf(temps*3+i);v6(ECLX[i],sol(ECLX[i],ECLZ[i])+.75f,ECLZ[i],rx*s,0,rz*s,0,s,0,T_HALO,q);}}
 			if(!zone&&(!Q.fini||etat==FLASH)&&en[12].e>=E_MORT){u8 q[4]={255,40,70,110};float s=1.8f+.2f*sinf(temps*2);v6(MEMX,sol(MEMX,MEMZ)+1.5f,MEMZ,rx*s,0,rz*s,0,s,0,T_HALO,q);}
 			nAdd=dynN-nOmb-nAlp;}}
 }
@@ -473,7 +523,7 @@ static void scene3D(float iod){
 	if(etat==GALERIE){lx=cam.x;lz=cam.z;ly=cam.y+1.2f;lr=9;r=.42f;g=.42f;b=.40f;f=1;}
 	C3D_FVUnifSet(GPU_VERTEX_SHADER,uLpos,lx,ly,lz,1/(lr*lr));C3D_FVUnifSet(GPU_VERTEX_SHADER,uLcol,r*f,g*f,b*f,0);
 	// ciel
-	C3D_FVUnifSet(GPU_VERTEX_SHADER,uFog,0,0,0,0);lumiere(true);C3D_DepthTest(false,GPU_ALWAYS,GPU_WRITE_COLOR);C3D_CullFace(GPU_CULL_NONE);C3D_FVUnifSet(GPU_VERTEX_SHADER,uLcol,0,0,0,0);m=at(cam.x,cam.y-1,cam.z,0,1);dess(mCiel,&m);dess(mVille,&m);
+	C3D_FVUnifSet(GPU_VERTEX_SHADER,uFog,0,0,0,0);lumiere(true);C3D_DepthTest(false,GPU_ALWAYS,GPU_WRITE_COLOR);C3D_CullFace(GPU_CULL_NONE);C3D_FVUnifSet(GPU_VERTEX_SHADER,uLcol,0,0,0,0);m=at(cam.x,cam.y-1,cam.z,0,1);if(zone==2)teinte(1.3f,1.8f,1.5f,.42f,.30f,.17f);dess(mCiel,&m);if(zone!=2)dess(mVille,&m);teinte(1,1,1,0,0,0);
 	C3D_FVUnifSet(GPU_VERTEX_SHADER,uLcol,r*f,g*f,b*f,0);C3D_DepthTest(true,GPU_GREATER,GPU_WRITE_ALL);cullN();C3D_FVUnifSet(GPU_VERTEX_SHADER,uFog,13,1/33.f,1,0);lumiere(false);
 	// décor : blocs visibles
 	buf(vz);Mtx_Identity(&m);C3D_FVUnifMtx4x4(GPU_VERTEX_SHADER,uMdl,&m);float fx=sinf(cam.a),fz=cosf(cam.a);for(int j=0;j<L/16;j++)for(int i=0;i<W/16;i++){float x=i*16+8-cam.x,z=j*16+8-cam.z,d=hypotf(x,z);if(d>58)continue;float av=x*fx+z*fz,co=fabsf(-x*fz+z*fx);if(av<-12||(d>14&&co*.80f>av*.60f+15))continue;if(bloc[j][i].n)C3D_DrawArrays(GPU_TRIANGLES,bloc[j][i].d,bloc[j][i].n);}
@@ -482,13 +532,13 @@ static void scene3D(float iod){
 	if(zone){
 		for(int i=0;i<4;i++){float y=sol(CLOX[i],CLOZ[i]);if(hypotf(CLOX[i]-cam.x,CLOZ[i]-cam.z)>46)continue;if(V.br[i]>0)teinte(1,1,1,.5f*V.br[i],.34f*V.br[i],.1f*V.br[i]);m=at(CLOX[i],y+2.02f,CLOZ[i],0,1);Mtx_RotateX(&m,.55f*V.br[i]*sinf(V.br[i]*22),true);dess(mCloche,&m);teinte(1,1,1,0,0,0);}
 		if(hypotf(BOUR_X-cam.x,BOUR_Z-cam.z)<58){m=at(BOUR_X,sol(BOUR_X-5,BOUR_Z)+8.75f,BOUR_Z,0,1);Mtx_RotateX(&m,.5f*V.bb*sinf(V.bb*16),true);dess(mBourdon,&m);}
-		if(V.etape>=3&&hypotf(VERA_X-cam.x,VERA_Z-cam.z)<46){Pose p={0};p.tx=.22f;p.hx=-.12f+.03f*sinf(temps);p.ap[0]=p.ap[1]=.55f;p.ae[0]=p.ae[1]=1.25f;p.ar[0]=p.ar[1]=-.25f;float d=atan2f(J1.x-VERA_X,J1.z-VERA_Z);p.hy=clampf(angd(-PI/2,d),-.8f,.8f);m=at(VERA_X,sol(VERA_X,VERA_Z),VERA_Z,-PI/2,.80f);dessPerso(&cVera,&m,&p,.03f*sinf(temps*2),0,false);}}
+		if((V.etape>=3||zone==2)&&hypotf(VERA_X-cam.x,VERA_Z-cam.z)<46){Pose p={0};p.tx=.22f;p.hx=-.12f+.03f*sinf(temps);p.ap[0]=p.ap[1]=.55f;p.ae[0]=p.ae[1]=1.25f;p.ar[0]=p.ar[1]=-.25f;float d=atan2f(J1.x-VERA_X,J1.z-VERA_Z);p.hy=clampf(angd(-PI/2,d),-.8f,.8f);m=at(VERA_X,sol(VERA_X,VERA_Z),VERA_Z,-PI/2,.80f);dessPerso(&cVera,&m,&p,.03f*sinf(temps*2),0,false);}}
 	else for(int i=0;i<3;i++){float y=sol(BX[i],BZ[i]);if(fabsf(BZ[i]-cam.z)>45)break;m=at(BX[i],y,BZ[i],0,1);dess(mBras[i],&m);}
 	if(fabsf(PORTE_Z-cam.z)<45){float X=PORTE_X,y=sol(X,PORTE_Z),an=zone?V.porte:Q.angle;m=at(X-2.4f,y,PORTE_Z,-an,1);Mtx_Translate(&m,2.4f,0,0,true);dess(mBatt,&m);m=at(X+2.4f,y,PORTE_Z,an+PI,1);Mtx_Translate(&m,2.4f,0,0,true);dess(mBatt,&m);
 		if(!zone&&Q.gel>.01f){teinte(1.05f,1.05f,1.1f,.10f,.13f,.2f);m=at(32,y,PORTE_Z,0,1);Mtx_Scale(&m,1,Q.gel,.5f+.5f*Q.gel);dess(mGel,&m);teinte(1,1,1,0,0,0);}}
 	lumiere(true);C3D_FVUnifSet(GPU_VERTEX_SHADER,uLcol,0,0,0,0);
 	for(int i=zone?3:0;i<4;i++)if(i==3||Q.feu[i]){float x=i==3?FEUX_X[zone]:BX[i],z=i==3?FEUX_Z[zone]:BZ[i];m=at(x,sol(x,z)+(i==3?.12f:1.05f),z,temps*2+i,1);Mtx_Scale(&m,1,.9f+.2f*sinf(temps*14+i*2),1);dess(mFlam,&m);}
-	if(zone)for(int i=0;i<5;i++)if(!(V.ecl>>i&1)){m=at(ECLX[i],sol(ECLX[i],ECLZ[i])+.5f+.08f*sinf(temps*2+i),ECLZ[i],temps+i,1);dess(mEclat,&m);}
+	if(zone==1)for(int i=0;i<5;i++)if(!(V.ecl>>i&1)){m=at(ECLX[i],sol(ECLX[i],ECLZ[i])+.5f+.08f*sinf(temps*2+i),ECLZ[i],temps+i,1);dess(mEclat,&m);}
 	if(!zone&&(!Q.fini||etat==FLASH)&&en[12].e>=E_MORT&&hypotf(MEMX-cam.x,MEMZ-cam.z)>2.4f){m=at(MEMX,sol(MEMX,MEMZ)+.95f+.12f*sinf(temps*1.6f),MEMZ,temps*.7f,1);dess(mMem,&m);}
 	for(int i=0;i<24;i++)if(pi_[i].t>0){m=at(pi_[i].x,pi_[i].y,pi_[i].z,temps*4+i,1);dess(mPiece,&m);}
 	C3D_FVUnifSet(GPU_VERTEX_SHADER,uLcol,r*f,g*f,b*f,0);lumiere(false);
@@ -524,7 +574,7 @@ static bool ecran(float x,float y,float z,float*sx,float*sy){C3D_FVec p=Mtx_Mult
 static void haut2D(void){
 	C3D_AlphaTest(false,GPU_ALWAYS,0);C3D_AlphaBlend(GPU_BLEND_ADD,GPU_BLEND_ADD,GPU_SRC_ALPHA,GPU_ONE_MINUS_SRC_ALPHA,GPU_SRC_ALPHA,GPU_ONE_MINUS_SRC_ALPHA);
 	if(etat==TITRE){C2D_DrawRectangle(0,0,.5f,400,130,CO(10,3,8,190),CO(10,3,8,190),CO(10,3,8,0),CO(10,3,8,0));C2D_DrawImageAt(C2D_SpriteSheetGetImage(shLogo,0),8,6,.5f,NULL,1,1);
-		C2D_DrawRectangle(0,180,.5f,400,60,CO(10,3,8,0),CO(10,3,8,0),CO(10,3,8,230),CO(10,3,8,230));if(fmodf(temps,1.2f)<.85f)txtO(200,200,.9f,CO(255,236,240,255),C_,svOK?"A : continuer    X : nouvelle partie":"Appuie sur A");txtO(396,223,.62f,CO(214,170,184,255),D_,"Démo 0.5");txtO(4,223,.62f,CO(214,170,184,255),G_,"Un jeu de DidiKaria");
+		C2D_DrawRectangle(0,180,.5f,400,60,CO(10,3,8,0),CO(10,3,8,0),CO(10,3,8,230),CO(10,3,8,230));if(fmodf(temps,1.2f)<.85f)txtO(200,200,.9f,CO(255,236,240,255),C_,svOK?"A : continuer    X : nouvelle partie":"Appuie sur A");txtO(396,223,.62f,CO(214,170,184,255),D_,"Démo 0.6");txtO(4,223,.62f,CO(214,170,184,255),G_,"Un jeu de DidiKaria");
 		if(tEtat<1.2f)R_(0,0,400,240,CO(6,2,5,255*(1-tEtat/1.2f)));return;}
 	if(etat==GALERIE){static const char*N[4]={"Angel","Elior","Elior","Ghost"},*H[4]={"1,95 m","1,88 m\nVeste sombre","1,88 m\nTenue d'hôtel","1,82 m"};txtO(12,6,1.5f,CO(255,238,242,255),G_,N[GA.qui]);txtO(12,42,.8f,CO(255,214,150,255),G_,H[GA.qui]);return;}
 	if(etat==FIN){R_(0,0,400,240,CO(8,2,6,255));float a=clampf(tEtat/1.5f,0,1);txt(200,46,1.7f,CO(230,60,76,255*a),C_,0,"À suivre...");txt(200,96,.9f,CO(236,222,230,255*a),C_,0,"Niveau %d   Ennemis vaincus : %d",J1.niv,J1.tues);txt(200,118,.78f,CO(236,222,230,255*a),C_,0,"Pièces : %d   Éclats : %d/5   Temps : %d min %02d",J1.pieces,__builtin_popcount(V.ecl),(int)tJeu/60,(int)tJeu%60);for(int k=0,y=146;k<2;k++)if(IP[k].n>120){txt(200,y,.8f,CO(140,255,170,255*a),C_,0,"%s : %.0f images/s (minimum %.0f)",k?"Avec relief":"Sans relief",IP[k].n/IP[k].s,IP[k].min);y+=18;}
@@ -533,7 +583,9 @@ static void haut2D(void){
 	for(int i=0;i<NE;i++){Ennemi*e=&en[i];float x,y;if(e->type!=2&&e->e<E_MORT&&e->pv<e->pvm&&ecran(e->x,sol(e->x,e->z)+2.25f,e->z,&x,&y)&&hypotf(e->x-J1.x,e->z-J1.z)<16)barre(x-18,y,36,6,e->pv/e->pvm,CO(170,20,34,255),CO(240,70,80,255));}
 	if(en[12].e<E_MORT&&en[12].e!=E_VEILLE){txtO(200,206,.8f,CO(255,226,230,255),C_,zone?"Le Sonneur":"Soldat lourd");barre(80,224,240,9,en[12].pv/en[12].pvm,CO(150,16,30,255),CO(236,60,70,255));}
 	if(J1.pv<J1.pvm*.3f&&etat==JEU){u32 c=CO(170,0,16,70+40*sinf(temps*6)),z=CO(170,0,16,0);C2D_DrawRectangle(0,0,.5f,50,240,c,z,c,z);C2D_DrawRectangle(350,0,.5f,50,240,z,c,z,c);}
-	if(inter&&!D.on&&etat==JEU){const char*n=inter==6?(V.etape?"A : Parler":"A : Frapper"):inter>=10?"A : Sonner":inter==1?"A : Regarder":inter==5?"A : Toucher":"A : Allumer";cadre(136,176,128,24,CO(26,8,16,225),CO(214,40,58,255));txt(200,177,.85f,CO(255,238,242,255),C_,0,"%s",n);}
+	if(inter&&!D.on&&etat==JEU){const char*n=inter==7?"A : Parler":inter>=20?"A : Observer":inter==6?(V.etape?"A : Parler":"A : Frapper"):inter>=10?"A : Sonner":inter==1?"A : Regarder":inter==5?"A : Toucher":"A : Allumer";cadre(136,176,128,24,CO(26,8,16,225),CO(214,40,58,255));txt(200,177,.85f,CO(255,238,242,255),C_,0,"%s",n);}
+	if(zone==2&&etat==JEU){u32 g=CO(214,236,255,120),t=CO(214,236,255,0);C2D_DrawRectangle(0,0,.5f,34,240,g,t,g,t);C2D_DrawRectangle(366,0,.5f,34,240,t,g,t,g);C2D_DrawRectangle(0,0,.5f,400,22,g,g,t,t);txtO(8,4,.8f,CO(255,250,240,255),G_,"Souvenir");
+		if(So.vu>.02f)barre(150,10,100,10,So.vu,CO(220,40,30,255),CO(255,150,60,255));if(So.alerte>0){cadre(88,26,224,24,CO(40,8,12,225),CO(214,40,58,255));txt(200,28,.85f,CO(255,200,190,255),C_,0,"Repéré ! Recommence.");}}
 	if(zone&&V.etape==1&&V.phase&&!D.on&&etat==JEU){int n=3+V.ronde;cadre(110,8,180,34,CO(26,8,16,215),CO(214,40,58,255));txt(200,8,.8f,V.phase==1?CO(255,206,130,255):CO(140,255,170,255),C_,0,V.phase==1?"Écoute et regarde...":"À toi de jouer !");for(int i=0;i<n;i++)C2D_DrawCircleSolid(200+(i-(n-1)*.5f)*16,33,.5f,4,(V.phase==1?i<=V.pos:i<V.pos)?CO(255,190,90,255):CO(80,44,54,255));}
 	if(D.on){bool p=D.qui[0];cadre(6,162,388,72,CO(20,7,14,236),CO(214,40,58,255));float x=p?84:18;if(p){portrait(12,166,!strcmp(D.qui,"Vera")?2:!strcmp(D.qui,"Elior"),D.hum&3);}
 		int n=D.a;if(n>D.n)n=D.n;while(n<D.n&&((u8)D.t[n]&0xC0)==0x80)n++;if(p)txt(x,164,.9f,!strcmp(D.qui,"Vera")?CO(255,206,130,255):strcmp(D.qui,"Elior")?CO(240,80,96,255):CO(90,220,150,255),G_,0,"%s",D.qui);txt(x,p?182:172,.86f,CO(244,234,240,255),G_,392-x-8,"%.*s",n,D.t);
@@ -555,17 +607,18 @@ static void bas2D(void){
 		txt(160,10,1.1f,CO(240,80,96,255),C_,0,"Personnages");cadre(10,44,300,84,CO(28,10,18,255),CO(214,40,58,255));txt(22,54,.86f,CO(244,234,240,255),G_,276,"%s",D_1[GA.qui]);
 		txt(160,146,.8f,CO(255,214,150,255),C_,0,"Gauche / Droite : changer");txt(160,168,.8f,CO(255,214,150,255),C_,0,"L / R : faire tourner");txt(160,190,.8f,CO(255,214,150,255),C_,0,"B : retour");return;}
 	// carte
-	C2D_Image im=C2D_SpriteSheetGetImage(shCarte,0);Tex3DS_SubTexture s=*im.subtex;{float w=(s.right-s.left)/2;s.left+=w*zone;s.right=s.left+w;}float px=127-J1.x*2,py=319-J1.z*2,ox=clampf(px-50,0,28),oy=clampf(py-120,0,320-194),uw=(s.right-s.left)/128,vh=(s.bottom-s.top)/320;Tex3DS_SubTexture k={100,194,s.left+uw*ox,s.top+vh*oy,s.left+uw*(ox+100),s.top+vh*(oy+194)};C2D_Image q={im.tex,&k};
+	C2D_Image im=C2D_SpriteSheetGetImage(shCarte,0);Tex3DS_SubTexture s=*im.subtex;{float w=(s.right-s.left)/3;s.left+=w*zone;s.right=s.left+w;}float px=127-J1.x*2,py=319-J1.z*2,ox=clampf(px-50,0,28),oy=clampf(py-120,0,320-194),uw=(s.right-s.left)/128,vh=(s.bottom-s.top)/320;Tex3DS_SubTexture k={100,194,s.left+uw*ox,s.top+vh*oy,s.left+uw*(ox+100),s.top+vh*(oy+194)};C2D_Image q={im.tex,&k};
 	R_(8,6,104,198,CO(214,40,58,255));C2D_DrawImageAt(q,10,8,.5f,NULL,1,1);
 #define PT(X,Z,R,C) {float a=10+127-(X)*2-ox,b=8+319-(Z)*2-oy;if(a>12&&a<108&&b>10&&b<200)C2D_DrawRectSolid(a-(R),b-(R),.5f,(R)*2,(R)*2,C);}
-	if(zone){if(V.etape!=2)PT(VERA_X,VERA_Z,2.5f,CO(255,206,130,255));if(V.etape==1||V.etape==2)PT(BOUR_X,BOUR_Z,3,CO(255,140,40,255));if(V.etape>=4)PT(PORTE_X,PORTE_Z,2.5f,CO(140,255,170,255));}
+	if(zone==2){for(int i=0;i<4;i++)if(!(So.m>>i&1))PT(obsX(i),obsZ(i),2.5f,CO(120,220,255,255));if(!(So.m&16))PT(VERA_X,VERA_Z,2.5f,CO(255,206,130,255));for(int i=0;i<NR;i++)PT(en[i].x,en[i].z,2,CO(255,40,50,255));if(So.m==31)PT(PORTE_X,PORTE_Z,2.5f,CO(140,255,170,255));}
+	else if(zone){if(V.etape!=2)PT(VERA_X,VERA_Z,2.5f,CO(255,206,130,255));if(V.etape==1||V.etape==2)PT(BOUR_X,BOUR_Z,3,CO(255,140,40,255));if(V.etape>=4)PT(PORTE_X,PORTE_Z,2.5f,CO(140,255,170,255));}
 	else if(!Q.lu)PT(INDICE_X,INDICE_Z,2,CO(255,214,150,255));if(!zone)for(int i=0;i<3;i++)PT(BX[i],BZ[i],2.5f,Q.feu[i]?CO(255,140,40,255):CO(70,60,80,255));for(int i=0;i<NE;i++)if(en[i].e>E_VEILLE&&en[i].e<E_MORT)PT(en[i].x,en[i].z,2,CO(255,40,50,255));
 	{float a=10+px-ox,b=8+py-oy,h=J1.a;float dx=-sinf(h),dy=-cosf(h);u32 c=CO(255,255,255,255);C2D_DrawTriangle(a+dx*6,b+dy*6,c,a-dx*4-dy*4,b-dy*4+dx*4,c,a-dx*4+dy*4,b-dy*4-dx*4,c,.5f);}
 	portrait(126,10,J1.qui,J1.act==A_MAL||J1.pv<J1.pvm*.3f?2:J1.act==A_COUP||J1.act==A_TIR?1:0);txt(200,3,.95f,CO(255,238,242,255),G_,0,"%s",NOM[J1.qui]);txt(312,6,.72f,CO(255,214,150,255),D_,0,"Niv. %d",J1.niv);
 	barre(200,25,112,13,J1.pv/J1.pvm,CO(150,16,30,255),CO(236,60,70,255));txt(256,24,.6f,CO(255,240,242,255),C_,0,"%d / %d",(int)ceilf(J1.pv),(int)J1.pvm);barre(200,41,112,10,J1.cri/100,CO(110,40,170,255),CO(196,120,255,255));barre(200,54,112,7,J1.xp/(float)xpMax(),CO(200,140,40,255),CO(255,214,120,255));
 	if(!J1.qui)for(int i=0;i<6;i++)cadre(201+i*9,65,7,11,i<J1.mun?CO(255,206,110,255):CO(36,16,24,255),CO(110,50,64,255));if(J1.mun<=0&&!J1.qui)txt(259,63,.6f,CO(255,150,90,255),G_,0,"Recharge");else{C2D_DrawCircleSolid(275,71,.5f,5,CO(255,206,70,255));C2D_DrawCircleSolid(275,71,.5f,3,CO(214,150,40,255));txt(284,61,.78f,CO(255,214,120,255),G_,0,"%d",J1.pieces);}
-	for(int i=0;i<4;i++){bool on=(i==0&&J1.act==A_COUP)||(i==1&&J1.act==A_TIR)||(i==2&&J1.act==A_CRI)||(i==3&&J1.act==A_ESQ);cadre(BT[i].x,BT[i].y,BT[i].w,BT[i].h,on?CO(150,24,44,255):CO(42,16,26,255),CO(214,40,58,255));C2D_DrawCircleSolid(BT[i].x+17,BT[i].y+19,.5f,11,CO(214,40,58,255));txt(BT[i].x+17,BT[i].y+9,.95f,CO(255,240,244,255),C_,0,"%s",BT[i].k);static const char*BE[4]={"Poings","Téléporter","Bouclier","Esquive"};txt(BT[i].x+32,BT[i].y+(J1.qui&&i==1?13:11),J1.qui&&i==1?.5f:J1.qui&&i==2?.62f:.7f,CO(244,232,238,255),G_,0,"%s",i==3&&inter?"Agir":J1.qui?BE[i]:BT[i].n);}
-	static const char*OV[5]={"Une fenêtre est éclairée. Va voir.","Fais taire les cloches de l'église.","Bats le Sonneur.","Retourne voir Vera.","Prends la porte vers le fleuve."};const char*o=zone?OV[V.etape]:Q.fini?"...":en[12].e>=E_MORT?"Approche-toi du cristal rouge.":Q.angle>0?"Traverse les ruines de Stalingrad.":Q.vuPorte?(Q.lu?"Allume les 3 braseros dans l'ordre.":"Trouve l'ordre : cherche au camp."):"Suis le chemin vers Stalingrad.";
+	for(int i=zone==2?3:0;i<4;i++){bool on=(i==0&&J1.act==A_COUP)||(i==1&&J1.act==A_TIR)||(i==2&&J1.act==A_CRI)||(i==3&&J1.act==A_ESQ);cadre(BT[i].x,BT[i].y,BT[i].w,BT[i].h,on?CO(150,24,44,255):CO(42,16,26,255),CO(214,40,58,255));C2D_DrawCircleSolid(BT[i].x+17,BT[i].y+19,.5f,11,CO(214,40,58,255));txt(BT[i].x+17,BT[i].y+9,.95f,CO(255,240,244,255),C_,0,"%s",BT[i].k);static const char*BE[4]={"Poings","Téléporter","Bouclier","Esquive"};txt(BT[i].x+32,BT[i].y+(J1.qui&&i==1?13:11),J1.qui&&i==1?.5f:J1.qui&&i==2?.62f:.7f,CO(244,232,238,255),G_,0,"%s",i==3&&inter?"Agir":J1.qui?BE[i]:BT[i].n);}
+	static const char*OV[5]={"Une fenêtre est éclairée. Va voir.","Fais taire les cloches de l'église.","Bats le Sonneur.","Retourne voir Vera.","Prends la porte vers le fleuve."};static char os[64];snprintf(os,64,So.m==31?"Quitte le village par la porte.":"Observe sans être vu : %d / 5",__builtin_popcount(So.m));const char*o=zone==2?os:zone?OV[V.etape]:Q.fini?"...":en[12].e>=E_MORT?"Approche-toi du cristal rouge.":Q.angle>0?"Traverse les ruines de Stalingrad.":Q.vuPorte?(Q.lu?"Allume les 3 braseros dans l'ordre.":"Trouve l'ordre : cherche au camp."):"Suis le chemin vers Stalingrad.";
 	cadre(8,209,304,26,CO(28,10,18,255),CO(110,50,64,255));txt(160,213,.8f,CO(255,226,200,255),C_,0,"%s",o);
 	R_(126,84,186,32,CO(24,9,16,255));if(perf)txt(219,85,.55f,CO(140,255,170,255),C_,0,"%.0f images/s\nCPU %.1f ms   GPU %.1f ms",ips,C3D_GetProcessingTime(),C3D_GetDrawingTime());else if(Co.la){int q=J1.qui^1;cadre(126,82,186,34,CO(24,9,16,255),q?CO(60,170,110,255):CO(214,40,58,255));txt(133,82,.72f,CO(244,232,238,255),G_,0,"%s",NOM[q]);if(St[q].ko>0)txt(306,83,.6f,CO(255,150,90,255),D_,0,"K.-O. %d s",(int)St[q].ko+1);else barre(190,87,114,9,St[q].pv/St[q].pvm,CO(150,16,30,255),CO(236,60,70,255));txt(219,99,.55f,CO(206,176,188,255),C_,0,"Croix G / D : changer");}else txt(219,85,.55f,CO(206,176,188,255),C_,0,"L / R : tourner la caméra\nSTART : pause");
 }
@@ -581,7 +634,7 @@ int main(void){
 #define U(v,n) v=shaderInstanceGetUniformLocation(prog.vertexShader,n)
 	U(uVp,"vp");U(uMdl,"mdl");U(uLdir,"ldir");U(uAmb,"amb");U(uDif,"dif");U(uLpos,"lpos");U(uLcol,"lcol");U(uTei,"teinte");U(uPlus,"plus");U(uFog,"fogp");
 	FILE*f=fopen("romfs:/modeles.bin","rb");u32 h[2];fread(h,4,2,f);nmods=h[0];mods=malloc(nmods*sizeof(Modele));fread(mods,sizeof(Modele),nmods,f);vbo=linearAlloc(h[1]*sizeof(Som));fread(vbo,sizeof(Som),h[1],f);fclose(f);
-	for(int i=0;i<2;i++){char n[32];snprintf(n,32,"romfs:/zone%d.bin",i);f=fopen(n,"rb");u32 k=0;fread(&k,4,1,f);fclose(f);if(k>vzMax)vzMax=k;}vz=linearAlloc(vzMax*sizeof(Som));if(!vz)J("memoire zones");chargeZone(0);textes=lire("textes.txt",NULL,false);
+	for(int i=0;i<3;i++){char n[32];snprintf(n,32,"romfs:/zone%d.bin",i);f=fopen(n,"rb");u32 k=0;fread(&k,4,1,f);fclose(f);if(k>vzMax)vzMax=k;}vz=linearAlloc(vzMax*sizeof(Som));if(!vz)J("memoire zones");chargeZone(0);textes=lire("textes.txt",NULL,false);
 	f=fopen("romfs:/atlas.t3x","rb");Tex3DS_Texture tx=Tex3DS_TextureImportStdio(f,&atlas,NULL,false);fclose(f);Tex3DS_TextureFree(tx);C3D_TexSetFilter(&atlas,GPU_NEAREST,GPU_NEAREST);
 	shLogo=C2D_SpriteSheetLoad("romfs:/logo.t3x");shPort=C2D_SpriteSheetLoad("romfs:/portraits.t3x");shCarte=C2D_SpriteSheetLoad("romfs:/carte.t3x");police=C2D_FontLoad("romfs:/pixel.bcfnt");tbuf=C2D_TextBufNew(4096);
 	for(int i=0;i<2;i++)dyn[i]=linearAlloc(DYNMAX*sizeof(Som));
@@ -611,16 +664,16 @@ int main(void){
 					if(go){son(S_CRISTAL,.7f);memset(IP,0,sizeof IP);IP[0].min=IP[1].min=99;if(neuf){nouveau();versJeu();dlg("intro",NULL);}else{charge();versJeu();}}}break;
 			case JEU:{if(D.on){float a0=D.a;D.a+=dt*38;if((int)(a0/3)!=(int)(D.a/3)&&D.a<D.n)son(S_BIP,.18f);if(E.ok)dlgSuite();Entree s=E;E=(Entree){0};if(J1.act==A_LIBRE)majJoueur(dt);E=s;E.x=E.z=0;}
 				else{tJeu+=dt;majJoueur(jdt);majCo(jdt);for(int i=0;i<NE;i++)majEnnemi(&en[i],jdt);majMonde(jdt);if(E.pause&&etat==JEU){etat=PAUSE;tEtat=0;}}
-				bool cb=false;for(int i=0;i<NE;i++)if(en[i].e>E_VEILLE&&en[i].e<E_MORT)cb=true;volC[0]=.8f;volC[1]=cb?.75f:0;volC[2]=0;}break;
+				bool cb=false;for(int i=0;i<NE;i++)if(en[i].e>E_VEILLE&&en[i].e<E_MORT)cb=true;volC[0]=zone==2?0:.8f;volC[1]=cb?.75f:0;volC[2]=zone==2?.6f:0;}break;
 			case PAUSE:if(hidKeysDown()&KEY_START&&tEtat>.05f){etat=JEU;tEtat=2;}else if(hidKeysDown()&KEY_SELECT){titre();etat=TITRE;tEtat=0;}break;
 			case MORT:volC[1]=0;if(tEtat>1&&E.ok){reapp();versJeu();J("reprise pv %.0f en %.0f",J1.pv,J1.z);}break;
-			case FLASH:volC[0]=volC[1]=0;volC[2]=.8f;if(tEtat>2){tEtat=2;if(!D.on)dlg("fin",vaVillage);D.a+=dt*38;if(E.ok)dlgSuite();}break;
+			case FLASH:volC[0]=volC[1]=0;volC[2]=.8f;if(tEtat>2){tEtat=2;if(!D.on)dlg(flS,flF);D.a+=dt*38;if(E.ok)dlgSuite();}break;
 			case FIN:if(tEtat>2.5f&&E.ok){titre();etat=TITRE;tEtat=0;}break;}
 			majPart(jdt);majCam(dt);sonMaj(dt);
 		}
 		prepDyn();float sl=osGet3DSliderState(),iod=sl*.16f;C2D_TextBufClear(tbuf);
 		C3D_FrameBegin(C3D_FRAME_SYNCDRAW);
-		for(int o=0;o<(sl>0?2:1);o++){C3D_RenderTarget*c=o?tD:tG;C3D_RenderTargetClear(c,C3D_CLEAR_ALL,0x3D0C15FF,0);C3D_FrameDrawOn(c);scene3D(o?iod:-iod);C2D_Prepare();C2D_SceneTarget(c);
+		for(int o=0;o<(sl>0?2:1);o++){C3D_RenderTarget*c=o?tD:tG;C3D_RenderTargetClear(c,C3D_CLEAR_ALL,zone==2?0xB2845CFF:0x3D0C15FF,0);C3D_FrameDrawOn(c);scene3D(o?iod:-iod);C2D_Prepare();C2D_SceneTarget(c);
 #ifndef VUE
 			haut2D();
 #endif

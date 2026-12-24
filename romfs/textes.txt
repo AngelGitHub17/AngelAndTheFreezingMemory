@@ -52,7 +52,7 @@ Elior|1|Je crois qu'on a énervé celui qui les faisait sonner.
 Elior|3|Allons voir la dame à la lampe.
 [vera2]
 Vera|0|Ils ont emmené tout le monde, de l'autre côté du fleuve. À la base.
-Vera|0|Les soldats cherchaient un document. Personne ici ne savait de quoi ils parlaient.
+Vera|0|Les soldats cherchaient un document. Un papier froid au toucher, dont l'encre bouge toute seule.
 Angel|3|Un document... Moi aussi, je le cherche.
 Vera|2|Toi... Tu es déjà venu ici.
 Angel|2|Non. Je m'en souviendrais.
@@ -68,3 +68,33 @@ Angel|2|...C'est quoi, ce souvenir ? Ce n'est pas le mien. Si ?
 |0|Vie maximale fortement augmentée !
 [sortie]
 |0|Au loin, le fleuve gelé. Et derrière, les lumières de la base.
+# ---------- Souvenir : la mission de reconnaissance (fait validé, textes en PROPOSITION)
+[souvenir]
+|0|Le vent tombe. Le froid s'en va d'un coup.
+Angel|2|...Cette odeur. De l'herbe coupée ?
+[reco]
+|0|Tikhaïa, au début de la guerre. Mission de reconnaissance.
+Angel|0|Compter les soldats, repérer les accès, repartir. Et personne ne doit me voir.
+[vera_ete]
+Vera|0|Bonjour, mon garçon. Tu cherches quelqu'un ?
+Angel|0|Non, madame. Je ne fais que passer.
+Vera|3|Alors prends le temps de manger. Il y en a toujours trop, ici.
+Angel|2|...Une autre fois.
+[obs0]
+Angel|0|La place. Un puits, deux charrettes. Les gens rient. Ils ne savent pas encore.
+[obs1]
+Angel|0|L'église. Du clocher, on voit toute la vallée. Noté.
+[obs2]
+Angel|1|Une tour de guet, montée cette semaine. Ils préparent quelque chose.
+[obs3]
+Angel|0|La porte nord. Derrière, le fleuve. C'est la seule sortie.
+[pas_fini]
+Angel|0|Pas encore. Il me manque des informations.
+[mission]
+Angel|0|Mission terminée. Je peux faire mon rapport.
+Angel|2|...Il y en a toujours trop, elle a dit.
+[reveil]
+Elior|2|Angel ? Tu trembles. Et ce n'est pas le froid.
+Angel|2|Vera avait raison. Je suis déjà venu ici.
+Elior|0|Et ce document que tu cherches ? Il est lié à tout ça ?
+Angel|3|Je ne sais pas. Mais sans lui, je ne serai jamais libre.
