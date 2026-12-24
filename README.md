@@ -4,9 +4,11 @@ Jeu **Nintendo 3DS** (homebrew) en vraie 3D : aventure, combats et énigmes dans
 Guerre froide, aux portes de Stalingrad. Histoire et personnages imaginés par **DidiKaria** (NounoursCorp),
 dans le même univers que [Angel and The Life Broken](https://github.com/AngelGitHub17/AngelAndTheLifeBroken).
 
-> Projet en cours de développement — **démo 0.2**, textes provisoires.
+> Projet en cours de développement — **démo 0.3**, textes provisoires.
 
 ![Captures de la démo](conception/apercu.png)
+
+![Personnages](conception/personnages/planche.png)
 
 ## Jouer
 
@@ -26,7 +28,7 @@ Pas de son ? Menu Rosalina (L + Bas + SELECT), *Miscellaneous options*, *Dump DS
 | X (maintenir) | Cristal : se soigner |
 | A | Agir / Esquiver |
 | START | Pause |
-| SELECT | Afficher les images par seconde |
+| SELECT | Titre : voir les personnages. En jeu : images par seconde |
 
 Les actions sont aussi sur l'écran tactile.
 
@@ -43,7 +45,7 @@ cia/faire_cia.sh    # build/jeu.cia (makerom et bannertool nécessaires)
 - `romfs/textes.txt` : tous les textes du jeu
 - `outils/` : générateurs (modèles, sons, interface, portraits)
 - `source/` : le jeu et son éclairage
-- `conception/regles.md` : décisions et règles de l'histoire
+- `conception/` : décisions, règles de l'histoire et fiches de personnages
 
 Test automatique : `make SUF=_test DEF=-DAUTOTEST=4`, un robot joue la démo du début à la fin
 (journal dans `sdmc:/angel_test.txt`).

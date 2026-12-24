@@ -1,4 +1,4 @@
-// Angel and the Freezing Memory — démo 0.2 (Nintendo 3DS)
+// Angel and the Freezing Memory — démo 0.3 (Nintendo 3DS)
 // Jeu et univers : DidiKaria. Moteur : citro3d / citro2d.
 #include <3ds.h>
 #include <citro3d.h>
@@ -93,7 +93,8 @@ static C3D_Mtx fils(const C3D_Mtx*p,float x,float y,float z,float rx,float ry,fl
 // ------------------------------------------------------------------ personnages articulés
 typedef struct{float bas,tx,ty,tz,hx,hy,ap[2],ar[2],ae[2],lp[2],lk[2],pg[2];}Pose;   // [0] gauche (+x), [1] droite
 typedef struct{int torse,tete,bras,avant,cuisse,tibia,pan,cote;}Corps;
-static Corps cAngel,cSold,cFus,cLourd;static int mEpee,mPisto,mFusil,mSabre,mMarteau,mCrist,mMem,mBras[3],mFlam,mBatt,mGel,mArc,mOmbre,mPiece,mCiel,mVille,mBloc[L/16][W/16];
+static struct{int qui;float a;}GA;static struct{float s,n,min,l;}IP[2];   // galerie ; images/s sans et avec relief
+static int mFusilG;static Corps cElior,cHotel,cGhost,cAngel,cSold,cFus,cLourd;static int mEpee,mPisto,mFusil,mSabre,mMarteau,mCrist,mMem,mBras[3],mFlam,mBatt,mGel,mArc,mOmbre,mPiece,mCiel,mVille,mBloc[L/16][W/16];
 static Corps corps(const char*p){char b[20];Corps c;
 #define X(f,n) snprintf(b,20,"%s_" n,p);c.f=M(b)
 	X(torse,"torse");X(tete,"tete");X(bras,"bras");X(avant,"avant");X(cuisse,"cuisse");X(tibia,"tibia");X(pan,"pan");
@@ -118,11 +119,12 @@ static void dessPerso(const Corps*c,const C3D_Mtx*base,const Pose*p,float voile,
 		if(i&&arme==2){m=fils(&m,0,-.31f,.01f,p->pg[i],0,0);dess(mSabre,&m);}
 		if(i&&arme==4){m=fils(&m,0,-.31f,.01f,p->pg[i],0,0);dess(mMarteau,&m);}
 	}
-	if(arme==3){m=fils(&t,-.14f,.36f,.20f,p->pg[1],0,0);dess(mFusil,&m);}
+	if(arme==6){m=fils(&t,-.30f,.20f,.36f,-1.45f,0,0);dess(mFusilG,&m);}
+	if(arme==3||arme==5){m=fils(&t,-.14f,.36f,.20f,p->pg[1],0,0);dess(arme==5?mFusilG:mFusil,&m);}
 }
 
 // ------------------------------------------------------------------ état du jeu
-enum{TITRE,JEU,PAUSE,MORT,FLASH,FIN};static int etat=TITRE;static float tEtat,temps,tJeu;
+enum{TITRE,JEU,PAUSE,MORT,FLASH,FIN,GALERIE};static int etat=TITRE;static float tEtat,temps,tJeu;
 enum{A_LIBRE,A_COUP,A_TIR,A_ESQ,A_CRI,A_MAL,A_MORT};
 static struct{float x,z,a,vx,vz,pv,pvm,cri,t,ph,inv,rech,flash,voile;int act,combo,mun,niv,xp,pieces,tues;bool suite,fait;Pose p;}J1;
 enum{E_VEILLE,E_CHASSE,E_VISE,E_FRAPPE,E_REPOS,E_MAL,E_MORT,E_RIEN};
@@ -186,7 +188,7 @@ typedef struct{float x,z,cam,camy;bool coup,tir,act,cri,pause,ok;}Entree;
 static Entree E;
 #ifdef AUTOTEST
 static void robot(void){                       // joue tout seul pour vérifier la démo du début à la fin
-	static float bloc,px,pz,ev;static int cote=1;static float tk;tk+=1/30.f;E=(Entree){0};if(D.on){E.ok=fmodf(tk,.8f)<.035f;return;}if(etat!=JEU){E.ok=tEtat>4&&fmodf(tk,1)<.035f;return;}
+	static float bloc,px,pz,ev;static int cote=1;static float tk;tk+=1/30.f;E=(Entree){0};if(D.on){E.ok=fmodf(tk,.8f)<.035f;return;}if(etat!=JEU){E.ok=etat!=FIN&&tEtat>4&&fmodf(tk,1)<.035f;return;}
 #ifdef PASSIF
 	if(J1.z<34){E.z=1;}return;
 #endif
@@ -304,6 +306,7 @@ static void majCam(float dt){
 #ifdef VUE
 	if(etat==TITRE){float a=PI+.55f+((int)(temps/1.0f)%5)*.785f;cam.x=J1.x+sinf(a)*VUE;cam.z=J1.z+cosf(a)*VUE;cam.y=sol(J1.x,J1.z)+1.25f;cam.a=a+PI;return;}
 #endif
+	if(etat==GALERIE){float a=J1.a;cam.x=J1.x+sinf(a)*3.2f;cam.z=J1.z+cosf(a)*3.2f;cam.y=sol(J1.x,J1.z)+1.12f;cam.a=a+PI;return;}
 	if(etat==TITRE){float a=PI+.45f+.30f*sinf(temps*.22f);cam.x=FEU_X-1.7f+sinf(a)*4.3f;cam.z=FEU_Z-1.0f+cosf(a)*4.3f;cam.y=sol(FEU_X,FEU_Z)+1.86f;cam.a=a+PI;cam.p=-.06f;return;}
 	cam.a+=E.cam*dt*2.3f;cam.p=clampf(cam.p+E.camy*dt*1.2f,.02f,.75f);float n=hypotf(E.x,E.z);
 	if(!E.cam&&n>.3f&&J1.act==A_LIBRE){float d=angd(cam.a,atan2f(E.x,E.z));if(fabsf(d)<2.3f)cam.a+=d*dt*.95f*n;}
@@ -314,7 +317,7 @@ static void majCam(float dt){
 }
 
 // ------------------------------------------------------------------ dessin
-static C3D_FVec regard(void){if(etat==TITRE)return FVec3_New(cam.x+sinf(cam.a),cam.y-.02f,cam.z+cosf(cam.a));float y=sol(J1.x,J1.z)+1.65f;float dx=J1.x-cam.x,dz=J1.z-cam.z,dy=y-cam.y;return FVec3_New(cam.x+dx,cam.y+dy,cam.z+dz);}
+static C3D_FVec regard(void){if(etat==TITRE||etat==GALERIE)return FVec3_New(cam.x+sinf(cam.a),cam.y-.02f,cam.z+cosf(cam.a));float y=sol(J1.x,J1.z)+1.65f;float dx=J1.x-cam.x,dz=J1.z-cam.z,dy=y-cam.y;return FVec3_New(cam.x+dx,cam.y+dy,cam.z+dz);}
 static void v6(float x,float y,float z,float dx,float dy,float dz,float ex,float ey,float ez,int tx,const u8*c){ // quad centré, axes d et e
 	if(dynN+6>DYNMAX)return;Som*s=&dyn[dynB][dynN];dynN+=6;static const s8 U[6][2]={{-1,-1},{1,-1},{1,1},{-1,-1},{1,1},{-1,1}};
 	for(int i=0;i<6;i++){float a=U[i][0],b=U[i][1];s[i].p[0]=x+dx*a+ex*b;s[i].p[1]=y+dy*a+ey*b;s[i].p[2]=z+dz*a+ez*b;s[i].t[0]=TUV[tx][0]+TUVL*(a*.5f+.5f);s[i].t[1]=TUV[tx][1]+TUVL*(b*.5f+.5f);s[i].n[0]=0;s[i].n[1]=1;s[i].n[2]=0;memcpy(s[i].c,c,4);}}
@@ -343,6 +346,7 @@ static void scene3D(float iod){
 	float lx=FEU_X,ly=sol(FEU_X,FEU_Z)+.9f,lz=FEU_Z,lr=8.5f,r=1.25f,g=.5f,b=.2f,f=.9f+.1f*sinf(temps*13)+.05f*sinf(temps*29);
 	if(J1.act==A_CRI&&etat!=TITRE){lx=J1.x;lz=J1.z;ly=sol(lx,lz)+1;lr=6;r=1.f;g=.3f;b=1.f;}
 	else if(J1.z>90&&etat!=TITRE){float bd=99;lr=.1f;for(int i=0;i<3;i++)if(Q.feu[i]){float d=hypotf(J1.x-BX[i],J1.z-BZ[i]);if(d<bd){bd=d;lx=BX[i];lz=BZ[i];ly=sol(lx,lz)+1.8f;lr=9;}}if(J1.z>132){lx=MEMX;lz=MEMZ;ly=sol(lx,lz)+1.6f;lr=9;r=1.2f;g=.15f;b=.3f;}}
+	if(etat==GALERIE){lx=cam.x;lz=cam.z;ly=cam.y+1.2f;lr=9;r=.42f;g=.42f;b=.40f;f=1;}
 	C3D_FVUnifSet(GPU_VERTEX_SHADER,uLpos,lx,ly,lz,1/(lr*lr));C3D_FVUnifSet(GPU_VERTEX_SHADER,uLcol,r*f,g*f,b*f,0);
 	// ciel
 	C3D_FVUnifSet(GPU_VERTEX_SHADER,uFog,0,0,0,0);lumiere(true);C3D_DepthTest(false,GPU_ALWAYS,GPU_WRITE_COLOR);C3D_CullFace(GPU_CULL_NONE);C3D_FVUnifSet(GPU_VERTEX_SHADER,uLcol,0,0,0,0);m=at(cam.x,cam.y-1,cam.z,0,1);dess(mCiel,&m);dess(mVille,&m);
@@ -359,12 +363,13 @@ static void scene3D(float iod){
 	for(int i=0;i<24;i++)if(pi_[i].t>0){m=at(pi_[i].x,pi_[i].y,pi_[i].z,temps*4+i,1);dess(mPiece,&m);}
 	C3D_FVUnifSet(GPU_VERTEX_SHADER,uLcol,r*f,g*f,b*f,0);lumiere(false);
 	// personnages
-	for(int i=0;i<NE;i++){Ennemi*e=&en[i];if(e->e==E_RIEN||hypotf(e->x-cam.x,e->z-cam.z)>46||(etat==TITRE))continue;float y=sol(e->x,e->z);m=at(e->x,y,e->z,e->a,e->type==2?1.28f:1);
+	for(int i=0;i<NE;i++){Ennemi*e=&en[i];if(e->e==E_RIEN||hypotf(e->x-cam.x,e->z-cam.z)>46||etat==TITRE||etat==GALERIE)continue;float y=sol(e->x,e->z);m=at(e->x,y,e->z,e->a,e->type==2?1.28f:1);
 		if(e->e==E_MORT){float k=clampf(e->t/.45f,0,1);Mtx_RotateX(&m,-k*k*1.5f,true);if(e->t>.9f)Mtx_Translate(&m,0,0,-(e->t-.9f)*.5f,true);}
 		if(e->flash>0)teinte(1,1,1,.55f,.42f,.42f);else if(e->e==E_VISE&&e->type!=1)teinte(1,1,1,.25f*e->t,0,0);else teinte(1,1,1,0,0,0);
 		const Corps*c=e->type==2?&cLourd:e->type==1?&cFus:&cSold;dessPerso(c,&m,&e->p,.05f*sinf(temps*3+i),e->type==2?4:e->type==1?3:2,false);}
 	bool cach=J1.inv>0&&J1.act!=A_ESQ&&etat==JEU&&((int)(temps*18)&1);
-	if(!cach){if(J1.flash>0)teinte(1,1,1,.5f,.1f,.1f);else if(J1.act==A_CRI)teinte(.9f,.7f,1,.22f,.05f,.28f);else teinte(1,1,1,.02f,.01f,.02f);m=at(J1.x,sol(J1.x,J1.z),J1.z,J1.a,1);dessPerso(&cAngel,&m,&J1.p,J1.voile,1,J1.act==A_TIR);}
+	if(etat==GALERIE){static const float T[4]={1,.964f,.964f,.933f};const Corps*c[4]={&cAngel,&cElior,&cHotel,&cGhost};int q=GA.qui;Pose p=J1.p;int ar=q==0?1:0;if(q==3){ar=6;p.ap[1]=.25f;p.ae[1]=1.05f;p.ar[1]=.18f;}teinte(1,1,1,.02f,.01f,.02f);m=at(J1.x,sol(J1.x,J1.z),J1.z,J1.a+GA.a,T[q]);dessPerso(c[q],&m,&p,J1.voile,ar,false);}
+	else if(!cach){if(J1.flash>0)teinte(1,1,1,.5f,.1f,.1f);else if(J1.act==A_CRI)teinte(.9f,.7f,1,.22f,.05f,.28f);else teinte(1,1,1,.02f,.01f,.02f);m=at(J1.x,sol(J1.x,J1.z),J1.z,J1.a,1);dessPerso(&cAngel,&m,&J1.p,J1.voile,1,J1.act==A_TIR);}
 	teinte(1,1,1,.12f,.04f,.12f);if(J1.act==A_CRI){float k=clampf(J1.t/.25f,0,1);m=at(J1.x,sol(J1.x,J1.z),J1.z,0,1);Mtx_Scale(&m,1,k*(1+.02f*sinf(temps*9)),1);dess(mCrist,&m);}
 	teinte(1,1,1,0,0,0);
 	// transparences
@@ -387,9 +392,11 @@ static bool ecran(float x,float y,float z,float*sx,float*sy){C3D_FVec p=Mtx_Mult
 static void haut2D(void){
 	C3D_AlphaTest(false,GPU_ALWAYS,0);C3D_AlphaBlend(GPU_BLEND_ADD,GPU_BLEND_ADD,GPU_SRC_ALPHA,GPU_ONE_MINUS_SRC_ALPHA,GPU_SRC_ALPHA,GPU_ONE_MINUS_SRC_ALPHA);
 	if(etat==TITRE){C2D_DrawRectangle(0,0,.5f,400,130,CO(10,3,8,190),CO(10,3,8,190),CO(10,3,8,0),CO(10,3,8,0));C2D_DrawImageAt(C2D_SpriteSheetGetImage(shLogo,0),8,6,.5f,NULL,1,1);
-		C2D_DrawRectangle(0,180,.5f,400,60,CO(10,3,8,0),CO(10,3,8,0),CO(10,3,8,230),CO(10,3,8,230));if(fmodf(temps,1.2f)<.85f)txtO(200,200,.9f,CO(255,236,240,255),C_,"Appuie sur A ou touche l'écran");txtO(396,223,.62f,CO(214,170,184,255),D_,"Démo 0.2");txtO(4,223,.62f,CO(214,170,184,255),G_,"Un jeu de DidiKaria");
+		C2D_DrawRectangle(0,180,.5f,400,60,CO(10,3,8,0),CO(10,3,8,0),CO(10,3,8,230),CO(10,3,8,230));if(fmodf(temps,1.2f)<.85f)txtO(200,200,.9f,CO(255,236,240,255),C_,"Appuie sur A ou touche l'écran");txtO(396,223,.62f,CO(214,170,184,255),D_,"Démo 0.3");txtO(4,223,.62f,CO(214,170,184,255),G_,"Un jeu de DidiKaria");
 		if(tEtat<1.2f)R_(0,0,400,240,CO(6,2,5,255*(1-tEtat/1.2f)));return;}
-	if(etat==FIN){R_(0,0,400,240,CO(8,2,6,255));float a=clampf(tEtat/1.5f,0,1);txt(200,46,1.7f,CO(230,60,76,255*a),C_,0,"À suivre...");txt(200,96,.9f,CO(236,222,230,255*a),C_,0,"Niveau %d   Ennemis vaincus : %d",J1.niv,J1.tues);txt(200,118,.9f,CO(236,222,230,255*a),C_,0,"Pièces : %d   Temps : %d min %02d",J1.pieces,(int)tJeu/60,(int)tJeu%60);txt(200,160,.8f,CO(190,150,164,255*a),C_,0,"Merci d'avoir joué à la démo !");if(tEtat>2.5f)txt(200,204,.8f,CO(255,236,240,255),C_,0,"A : retour au titre");return;}
+	if(etat==GALERIE){static const char*N[4]={"Angel","Elior","Elior","Ghost"},*H[4]={"1,95 m","1,88 m\nVeste sombre","1,88 m\nTenue d'hôtel","1,82 m"};txtO(12,6,1.5f,CO(255,238,242,255),G_,N[GA.qui]);txtO(12,42,.8f,CO(255,214,150,255),G_,H[GA.qui]);return;}
+	if(etat==FIN){R_(0,0,400,240,CO(8,2,6,255));float a=clampf(tEtat/1.5f,0,1);txt(200,46,1.7f,CO(230,60,76,255*a),C_,0,"À suivre...");txt(200,96,.9f,CO(236,222,230,255*a),C_,0,"Niveau %d   Ennemis vaincus : %d",J1.niv,J1.tues);txt(200,118,.9f,CO(236,222,230,255*a),C_,0,"Pièces : %d   Temps : %d min %02d",J1.pieces,(int)tJeu/60,(int)tJeu%60);for(int k=0,y=146;k<2;k++)if(IP[k].n>120){txt(200,y,.8f,CO(140,255,170,255*a),C_,0,"%s : %.0f images/s (minimum %.0f)",k?"Avec relief":"Sans relief",IP[k].n/IP[k].s,IP[k].min);y+=18;}
+		txt(200,184,.72f,CO(190,150,164,255*a),C_,0,"Merci d'avoir joué à la démo !");if(tEtat>2.5f)txt(200,204,.8f,CO(255,236,240,255),C_,0,"A : retour au titre");return;}
 	for(int i=0;i<12;i++)if(no[i].t>0){float x,y;if(ecran(no[i].x,no[i].y,no[i].z,&x,&y)){char b[12];if(no[i].v<0)strcpy(b,"!");else snprintf(b,12,"%d",no[i].v);txtO(x,y-8,no[i].v<0?1.6f:1,no[i].c,C_,b);}}
 	for(int i=0;i<NE;i++){Ennemi*e=&en[i];float x,y;if(e->type!=2&&e->e<E_MORT&&e->pv<e->pvm&&ecran(e->x,sol(e->x,e->z)+2.25f,e->z,&x,&y)&&hypotf(e->x-J1.x,e->z-J1.z)<16)barre(x-18,y,36,6,e->pv/e->pvm,CO(170,20,34,255),CO(240,70,80,255));}
 	if(en[12].e<E_MORT&&en[12].e!=E_VEILLE){txtO(200,206,.8f,CO(255,226,230,255),C_,"Soldat lourd");barre(80,224,240,9,en[12].pv/en[12].pvm,CO(150,16,30,255),CO(236,60,70,255));}
@@ -408,7 +415,10 @@ static void bas2D(void){
 	C2D_TargetClear(tB,CO(16,6,12,255));C2D_SceneBegin(tB);
 	if(etat==TITRE){static const char*T[][2]={{"Pad circulaire","Bouger"},{"L / R","Tourner la caméra"},{"B","Épées (jusqu'à 3 coups)"},{"Y","Pistolet"},{"X (maintenir)","Cristal : se soigner"},{"A","Agir / Esquiver"},{"START","Pause"}};
 		txt(160,8,1.1f,CO(240,80,96,255),C_,0,"Commandes");for(int i=0;i<7;i++){float y=38+i*23;R_(10,y-2,300,21,i&1?CO(30,12,20,255):CO(24,9,16,255));txt(18,y,.8f,CO(255,214,150,255),G_,0,"%s",T[i][0]);txt(302,y,.8f,CO(240,230,236,255),D_,0,"%s",T[i][1]);}
-		if(!sonOK)txt(160,204,.62f,CO(255,190,90,255),C_,300,"Pas de son : fichier dspfirm.cdc absent. Menu Rosalina, Miscellaneous options, Dump DSP firmware.");else txt(160,210,.66f,CO(190,150,164,255),C_,0,"Monte le curseur 3D pour le relief !");return;}
+		if(!sonOK)txt(160,204,.62f,CO(255,190,90,255),C_,300,"Pas de son : fichier dspfirm.cdc absent. Menu Rosalina, Miscellaneous options, Dump DSP firmware.");else txt(160,210,.66f,CO(255,214,150,255),C_,0,"SELECT : voir les personnages");return;}
+	if(etat==GALERIE){static const char*D_1[4]={"Deux épées et un pistolet. Il cristallise son corps pour reprendre de l'énergie.","Se téléporte et excelle au corps à corps. Ici, avec sa veste sombre.","Se téléporte et excelle au corps à corps. Il change de tenue quand il veut.","Excellent tireur. Ses potions renforcent les pouvoirs de l'équipe."};
+		txt(160,10,1.1f,CO(240,80,96,255),C_,0,"Personnages");cadre(10,44,300,84,CO(28,10,18,255),CO(214,40,58,255));txt(22,54,.86f,CO(244,234,240,255),G_,276,"%s",D_1[GA.qui]);
+		txt(160,146,.8f,CO(255,214,150,255),C_,0,"Gauche / Droite : changer");txt(160,168,.8f,CO(255,214,150,255),C_,0,"L / R : faire tourner");txt(160,190,.8f,CO(255,214,150,255),C_,0,"B : retour");if(GA.qui)txt(160,216,.66f,CO(190,150,164,255),C_,0,"Modèle à valider");return;}
 	// carte
 	C2D_Image im=C2D_SpriteSheetGetImage(shCarte,0);Tex3DS_SubTexture s=*im.subtex;float px=127-J1.x*2,py=319-J1.z*2,ox=clampf(px-50,0,28),oy=clampf(py-120,0,320-194),uw=(s.right-s.left)/128,vh=(s.bottom-s.top)/320;Tex3DS_SubTexture k={100,194,s.left+uw*ox,s.top+vh*oy,s.left+uw*(ox+100),s.top+vh*(oy+194)};C2D_Image q={im.tex,&k};
 	R_(8,6,104,198,CO(214,40,58,255));C2D_DrawImageAt(q,10,8,.5f,NULL,1,1);
@@ -439,12 +449,13 @@ int main(void){
 	f=fopen("romfs:/atlas.t3x","rb");Tex3DS_Texture tx=Tex3DS_TextureImportStdio(f,&atlas,NULL,false);fclose(f);Tex3DS_TextureFree(tx);C3D_TexSetFilter(&atlas,GPU_NEAREST,GPU_NEAREST);
 	shLogo=C2D_SpriteSheetLoad("romfs:/logo.t3x");shPort=C2D_SpriteSheetLoad("romfs:/portraits.t3x");shCarte=C2D_SpriteSheetLoad("romfs:/carte.t3x");police=C2D_FontLoad("romfs:/pixel.bcfnt");tbuf=C2D_TextBufNew(4096);
 	for(int i=0;i<2;i++)dyn[i]=linearAlloc(DYNMAX*sizeof(Som));
-	cAngel=corps("a");cSold=corps("s");cFus=corps("f");cLourd=corps("b");mEpee=M("epee");mPisto=M("pistolet");mFusil=M("fusil");mSabre=M("sabre");mMarteau=M("marteau");mCrist=M("cristaux");mMem=M("memoire");mBras[0]=M("brasero0");mBras[1]=M("brasero1");mBras[2]=M("brasero2");mFlam=M("flamme");mBatt=M("battant");mGel=M("gel");mArc=M("arc");mOmbre=M("ombre");mPiece=M("piece");mCiel=M("ciel");mVille=M("ville");
+	cAngel=corps("a");cElior=corps("e");cHotel=corps("h");cGhost=corps("g");mFusilG=M("fusil_g");cSold=corps("s");cFus=corps("f");cLourd=corps("b");mEpee=M("epee");mPisto=M("pistolet");mFusil=M("fusil");mSabre=M("sabre");mMarteau=M("marteau");mCrist=M("cristaux");mMem=M("memoire");mBras[0]=M("brasero0");mBras[1]=M("brasero1");mBras[2]=M("brasero2");mFlam=M("flamme");mBatt=M("battant");mGel=M("gel");mArc=M("arc");mOmbre=M("ombre");mPiece=M("piece");mCiel=M("ciel");mVille=M("ville");
 	for(int j=0;j<L/16;j++)for(int i=0;i<W/16;i++){char b[16];snprintf(b,16,"c%d_%d",j,i);mBloc[j][i]=M(b);}
 	sonInit();J("charge ok, son %d, lineaire libre %lu Ko",sonOK,(unsigned long)linearSpaceFree()/1024);
 	nouveau();J1.x=FEU_X-2.3f;J1.z=FEU_Z-1.0f;J1.a=PI+.55f;u64 av=svcGetSystemTick();tEtat=0;
 	while(aptMainLoop()){
-		u64 n=svcGetSystemTick();float dt=(n-av)/(float)SYSCLOCK_ARM11;av=n;ips=lerp(ips,1/fmaxf(dt,.001f),.08f);if(etat==JEU&&(hidKeysDown()&KEY_SELECT))perf=!perf;dt=clampf(dt,.001f,.05f);
+		u64 n=svcGetSystemTick();float dt=(n-av)/(float)SYSCLOCK_ARM11;av=n;ips=lerp(ips,1/fmaxf(dt,.001f),.08f);if(etat==JEU&&(hidKeysDown()&KEY_SELECT))perf=!perf;
+		if(etat==JEU&&tJeu>1&&!D.on){int k=osGet3DSliderState()>0;IP[k].s+=dt;IP[k].n++;IP[k].l+=dt;static int c;if(++c>=20){c=0;IP[k].min=fminf(IP[k].min,20/IP[k].l);IP[0].l=IP[1].l=0;}}dt=clampf(dt,.001f,.05f);
 		entrees();int pas=1;
 #ifdef AUTOTEST
 		dt=1/30.f;pas=AUTOTEST;static int im;im++;if(im%40==0)J("im %d etat %d pos %.1f %.1f pv %.0f niv %d cam %.2f",im,etat,J1.x,J1.z,J1.pv,J1.niv,cam.a);if(im<60)pas=1;
@@ -456,7 +467,9 @@ int main(void){
 #endif
 			temps+=dt;tEtat+=dt;float jdt=dt;if(arret>0){arret-=dt;jdt=dt*.08f;}
 			switch(etat){
-			case TITRE:volC[0]=volC[1]=0;volC[2]=.75f;{Entree s=E;E=(Entree){0};majJoueur(dt);J1.inv=0;inter=0;E=s;}if(E.ok&&tEtat>.6f){son(S_CRISTAL,.7f);nouveau();versJeu();dlg("intro",NULL);}break;
+			case GALERIE:case TITRE:volC[0]=volC[1]=0;volC[2]=.75f;{Entree s=E;E=(Entree){0};majJoueur(dt);J1.inv=0;inter=0;E=s;}if(etat==GALERIE){u32 k=hidKeysDown();GA.a+=E.cam*dt*2.4f;if(k&(KEY_RIGHT)){GA.qui=(GA.qui+1)%4;GA.a=0;son(S_BIP,.6f);}if(k&(KEY_LEFT)){GA.qui=(GA.qui+3)%4;GA.a=0;son(S_BIP,.6f);}if(k&(KEY_B|KEY_SELECT)&&tEtat>.2f){etat=TITRE;tEtat=1.2f;}}
+				else if(hidKeysDown()&KEY_SELECT){etat=GALERIE;tEtat=0;GA.a=0;}
+				else if(E.ok&&tEtat>.6f){son(S_CRISTAL,.7f);memset(IP,0,sizeof IP);IP[0].min=IP[1].min=99;nouveau();versJeu();dlg("intro",NULL);}break;
 			case JEU:{if(D.on){float a0=D.a;D.a+=dt*38;if((int)(a0/3)!=(int)(D.a/3)&&D.a<D.n)son(S_BIP,.18f);if(E.ok)dlgSuite();Entree s=E;E=(Entree){0};if(J1.act==A_LIBRE)majJoueur(dt);E=s;E.x=E.z=0;}
 				else{tJeu+=dt;majJoueur(jdt);for(int i=0;i<NE;i++)majEnnemi(&en[i],jdt);majMonde(jdt);if(E.pause&&etat==JEU){etat=PAUSE;tEtat=0;}}
 				bool cb=false;for(int i=0;i<NE;i++)if(en[i].e>E_VEILLE&&en[i].e<E_MORT)cb=true;volC[0]=.8f;volC[1]=cb?.75f:0;volC[2]=0;}break;
