@@ -114,14 +114,14 @@ def visage2(yeux,pup,chev,sourc,froid=False):
     S=(252,220,204,255); im=Image.new("RGBA",(32,32),S); d=ImageDraw.Draw(im); d.rectangle((0,0,31,4),fill=chev)
     for x0,s in((5,1),(19,-1)):
         k=1 if s>0 else 0; h=14 if froid else 13
-        d.rectangle((x0,h,x0+8,20),fill=(255,250,250,255)); d.rectangle((x0+2+k,h,x0+5+k,20),fill=yeux); d.rectangle((x0+3+k,15,x0+4+k,18),fill=pup)
+        d.rectangle((x0,h,x0+8,20),fill=(255,250,250,255)); d.rectangle((x0+2+k,h,x0+5+k,20),fill=yeux[0 if s>0 else 1]); d.rectangle((x0+3+k,15,x0+4+k,18),fill=pup)
         d.point((x0+3+k,14),fill=(255,255,255,255)); d.line((x0,h-1,x0+8,h-1),fill=(30,16,24,255)); d.line((x0+1,21,x0+7,21),fill=(214,164,150,255))
         d.line((x0+(0 if s>0 else 1),9,x0+(7 if s>0 else 8),9),fill=sourc)
     d.point((16,22),fill=(226,170,152,255)); d.line((13,26,18,26),fill=(150,74,74,255))
     if not froid: d.point((19,25),fill=(150,74,74,255))
     return im
-case("v_elior",visage2((244,206,40,255),(70,44,10,255),(132,146,136,255),(92,106,96,255)))
-case("v_ghost",visage2((250,196,30,255),(66,36,8,255),(224,226,236,255),(150,152,166,255),True))
+case("v_elior",visage2(((244,206,40,255),(48,190,92,255)),(40,36,14,255),(132,146,136,255),(92,106,96,255)))
+case("v_ghost",visage2(((250,196,30,255),)*2,(66,36,8,255),(224,226,236,255),(150,152,166,255),True))
 atlas.save(R+"/gfx/atlas.png")
 # ---------------------------------------------------------------- maillages
 SK=(1,.87,.8); ROUGE=(.72,.09,.16); VIOLET=(.50,.20,.72); BORD=(.40,.05,.13); OR=(.90,.68,.25); NOIR=(.13,.10,.14)
@@ -382,6 +382,13 @@ for i in range(n):
         if i==0 or i==n-1: pass
         z=uv("blanc",.5,.5); m.tri(q[0],q[1],q[2],z,z,z,(1,1,1)); m.tri(q[0],q[2],q[3],z,z,z,(1,1,1))
 MOD["arc"]=m
+g_=(1+5**.5)/2; V=[np.array(v,float)/math.hypot(1,g_) for v in((-1,g_,0),(1,g_,0),(-1,-g_,0),(1,-g_,0),(0,-1,g_),(0,1,g_),(0,-1,-g_),(0,1,-g_),(g_,0,-1),(g_,0,1),(-g_,0,-1),(-g_,0,1))]
+m=M()                                                       # barrière géométrique d'Elior
+for a,b,c in((0,11,5),(0,5,1),(0,1,7),(0,7,10),(0,10,11),(1,5,9),(5,11,4),(11,10,2),(10,7,6),(7,1,8),(3,9,4),(3,4,2),(3,2,6),(3,6,8),(3,8,9),(4,9,5),(2,4,11),(6,2,10),(8,6,7),(9,8,1)):
+    A,B,C=V[a],V[b],V[c]; n_=lambda v:v/np.linalg.norm(v); D_,E_,F_=n_(A+B),n_(B+C),n_(C+A)
+    for t_ in((A,D_,F_),(D_,B,E_),(F_,E_,C),(D_,E_,F_)):
+        g0=sum(t_)/3; q=[g0+(v-g0)*.90 for v in t_]; m.tri(*q,uv("glace",0,0),uv("glace",1,0),uv("glace",.5,1),(1,1,1))
+MOD["bouclier"]=m
 m=M(); m.quad((-.5,0,.5),(.5,0,.5),(.5,0,-.5),(-.5,0,-.5),"halo",(1,1,1)); MOD["ombre"]=m
 m=M(); cone(8,.13,-.02,.02,"blanc",(1,.78,.25),r1=.13,m=m); q=M(); q.add(m,mat(rx=math.pi/2)); cone(8,.13,-.021,.0,"blanc",(1,.86,.45),m=(z:=M())); MOD["piece"]=q.contour(.02)
 # ciel : dégradé cramoisi, lune, silhouette de ville au loin (+z)

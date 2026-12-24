@@ -1,6 +1,6 @@
 # GHOST — FICHE DE PERSONNAGE
 
-> **[P]** = vient de la présentation de DidiKaria. Tout le reste est une **PROPOSITION**, à valider, changer ou jeter.
+> **Fiche validée par DidiKaria** (24/12/2026). **[P]** = vient de sa présentation.
 
 ## 1. Identité
 - **Nom :** Ghost **[P]**. C'est un surnom ; personne ne connaît son vrai nom.
@@ -36,7 +36,7 @@ le document et sa liberté. Au début, ils avancent ensemble parce que leurs che
 Il fabrique des potions qui améliorent les pouvoirs de l'équipe **[P]**. Leur couleur suit la règle des magies
 du jeu DS :
 
-| Couleur | Magie | Effet proposé |
+| Couleur | Magie | Effet |
 |---|---|---|
 | Rouge | démoniaque | attaques plus fortes pendant un moment |
 | Orange | angélique | protection renforcée |

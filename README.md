@@ -4,7 +4,7 @@ Jeu **Nintendo 3DS** (homebrew) en vraie 3D : aventure, combats et énigmes dans
 Guerre froide, aux portes de Stalingrad. Histoire et personnages imaginés par **DidiKaria** (NounoursCorp),
 dans le même univers que [Angel and The Life Broken](https://github.com/AngelGitHub17/AngelAndTheLifeBroken).
 
-> Projet en cours de développement — **démo 0.3**, textes provisoires.
+> Projet en cours de développement — **démo 0.4**, textes provisoires.
 
 ![Captures de la démo](conception/apercu.png)
 
@@ -23,14 +23,17 @@ Pas de son ? Menu Rosalina (L + Bas + SELECT), *Miscellaneous options*, *Dump DS
 |---|---|
 | Pad circulaire | Bouger |
 | L / R (ou stick C) | Tourner la caméra |
-| B | Épées (jusqu'à 3 coups) |
-| Y | Pistolet |
-| X (maintenir) | Cristal : se soigner |
+| B | Attaquer (jusqu'à 3 coups) |
+| Y | Angel : pistolet. Elior : téléportation |
+| X (maintenir) | Angel : cristal pour se soigner. Elior : bouclier |
+| Croix gauche / droite | Changer de personnage |
+| Croix haut | Changer la tenue d'Elior |
 | A | Agir / Esquiver |
 | START | Pause |
 | SELECT | Titre : voir les personnages. En jeu : images par seconde |
 
-Les actions sont aussi sur l'écran tactile.
+Les actions sont aussi sur l'écran tactile. La partie se sauvegarde toute seule aux points de passage
+(`sdmc:/3ds/AngelFreezingMemory/partie.sav`).
 
 ## Compiler
 

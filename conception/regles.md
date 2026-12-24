@@ -8,6 +8,11 @@
   Il en change **quand il veut**.
 - La ville s'appelle **Stalingrad** : dans cet univers, ce nom n'a jamais été abandonné.
 
+- Elior a **les deux couleurs d'yeux** : un œil jaune, un œil vert. Le calot de la tenue d'hôtel est gardé.
+- Elior rejoint Angel juste après la porte gelée : il se téléporte en plein combat et devient jouable.
+- La fiche de Ghost est validée.
+- Durée : **au moins 3 à 4 jours de jeu** (voir `duree.md`).
+
 **Continuité avec le jeu DS**
 - Au chapitre 3 du jeu DS, le groupe découvre avec surprise qu'Angel a un œil électronique.
   Ici, l'œil est donc dissimulé : même couleur que l'autre, un anneau très fin, un point de lumière.
@@ -15,7 +20,7 @@
 - Règle des yeux : ils prennent la couleur du sort lancé, et brillent si c'est déjà leur couleur.
 
 **PROPOSITION (à valider ou à remplacer)**
-- La fiche de Ghost (`personnages/ghost.md`), sauf ce qui vient de la présentation.
-- Les modèles 3D de Ghost et d'Elior ; Elior garde les yeux jaunes de sa fiche DS (la présentation les dit verts).
+- L'œil vert d'Elior est le gauche, le jaune est le droit.
+- Les pouvoirs d'Elior en jeu : poings, téléportation, bouclier (repris de sa fiche DS).
 - Tous les dialogues (`romfs/textes.txt`), l'énigme des braseros, les soldats masqués, le « Soldat lourd »,
   le cristal rouge de la fin. Le premier flashback attend le texte de DidiKaria.

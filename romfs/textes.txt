@@ -13,6 +13,11 @@ Angel|0|Il faudrait de la chaleur. Beaucoup de chaleur.
 |0|Une bourrasque souffle toutes les flammes. L'ordre n'est pas le bon.
 [ouverte]
 |0|La glace cède. La porte s'ouvre.
+[elior]
+|0|Un éclair vert. Quelqu'un se tient là, qui n'y était pas une seconde plus tôt.
+Elior|1|On parlera après. Derrière toi !
+Angel|0|...D'accord.
+|0|Elior rejoint le combat ! Croix gauche / droite : changer de personnage. Croix haut : changer sa tenue.
 [lourd]
 Angel|1|Celui-là est plus gros que les autres...
 [memoire]
