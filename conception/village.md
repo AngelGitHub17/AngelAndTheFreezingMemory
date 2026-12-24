@@ -6,7 +6,7 @@
 Tikhaïa (« la silencieuse ») s'est vidé en une nuit. Les tables sont encore mises, mais la cloche de l'église
 sonne toute seule et attire les soldats.
 
-## Ce qui est jouable (0.6)
+## Ce qui est jouable (0.7)
 1. Angel et Elior entrent dans le village. Une seule fenêtre est éclairée.
 2. **Vera**, vieille habitante cachée chez elle, refuse d'ouvrir tant que les cloches sonnent.
 3. **Énigme des cloches** : l'église joue un air (son + lumière), on le répète sur quatre petites cloches ;
@@ -19,6 +19,10 @@ sonne toute seule et attire les soldats.
 7. **Souvenir d'Angel** : en quittant le village, il le revoit en plein été. Il y est venu **au début de la guerre,
    lors d'une mission de reconnaissance** (décidé par DidiKaria). On y joue Angel seul, sans combat : observer quatre
    lieux et parler à Vera, sans entrer dans le champ de vision des soldats.
+8. **La découverte** : devant la porte nord, une caisse de l'armée contient le rapport. C'est l'écriture d'Angel.
+   Il travaillait **pour l'armée**, et **son rapport a causé ce qui est arrivé au village** (décidé par DidiKaria).
+   Des soldats le reconnaissent et attaquent. Ensuite, le joueur choisit : dire la vérité à Elior, ou se taire.
+   Le choix est enregistré dans la sauvegarde.
 
 **Secret :** cinq éclats de mémoire cachés. Réunis, ils montrent le village en plein été.
 
@@ -30,5 +34,6 @@ sonne toute seule et attire les soldats.
 - La maison du maire : la première page du document, arrachée.
 
 ## À décider par DidiKaria
-- Pour qui Angel faisait-il cette mission ?
-- Son rapport a-t-il eu des conséquences pour le village ?
+- Le choix (dire la vérité ou se taire) doit-il avoir des conséquences plus tard ?
+- Angel savait-il à quoi servirait son rapport ?
+- Pourquoi l'armée le croyait-elle mort ?

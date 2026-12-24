@@ -381,7 +381,10 @@ def cristal(cols,n,seed,ec=.35,h0=.5):
         m.add(q,mat(ec*math.sin(a),-.05,ec*math.cos(a),a,1,rx=.35))
     return m
 MOD["cristaux"]=cristal([(1,.35,.45),(.75,.35,1),(1,.55,.8)],9,3,.42,.95).contour(.014,(.25,0,.12))
-m=M(); cone(6,.28,.0,.75,"glace",(1,.25,.35),r1=.42,m=m,base=False); cone(6,.42,.75,1.6,"glace",(1,.40,.55),m=m); q=M(); cone(6,.28,0,.45,"glace",(.8,.15,.3),m=q); m.add(q,mat(rx=math.pi)); MOD["memoire"]=m.contour(.02,(.3,0,.1))
+m=M(); cone(6,.28,.0,.75,"glace",(1,.25,.35),r1=.42,m=m,base=False); cone(6,.42,.75,1.6,"glace",(1,.40,.55),m=m); q=M(); cone(6,.28,0,.45,"glace",(.8,.15,.3),m=q); m.add(q,mat(rx=math.pi)); q_=M(); boite(-.55,0,-.32,.55,.42,.32,"metal",(.30,.32,.27),q_,.6); boite(-.57,.42,-.34,.57,.52,.34,"metal",(.36,.38,.32),q_,.6); boite(-.12,.16,.32,.12,.36,.35,"blanc",ROUGE,q_)
+for s in(-1,1): boite(s*.36-.04,-.01,-.345,s*.36+.04,.53,.345,"blanc",(.14,.12,.12),q_)
+boite(-.24,.52,-.16,.20,.545,.14,"blanc",(.86,.80,.66),q_); boite(-.20,.545,-.10,.24,.56,.18,"blanc",(.95,.92,.84),q_); MOD["coffre"]=q_.contour(.016)
+MOD["memoire"]=m.contour(.02,(.3,0,.1))
 for k,n in enumerate(("cercle","triangle","carre")):
     m=M(); loft([(0,.36,.36,0,0),(.12,.30,.30,0,0),(.75,.24,.24,0,0),(.85,.34,.34,0,0)],.25,"brique",(.62,.56,.60),m=m); cone(8,.22,.85,1.12,"metal",(.40,.33,.36),r1=.42,m=m,base=False)
     cone(8,.38,1.04,1.07,"blanc",(.10,.05,.06),r1=.36,m=m)

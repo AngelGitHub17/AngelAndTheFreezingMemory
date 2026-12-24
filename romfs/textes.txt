@@ -73,7 +73,7 @@ Angel|2|...C'est quoi, ce souvenir ? Ce n'est pas le mien. Si ?
 |0|Le vent tombe. Le froid s'en va d'un coup.
 Angel|2|...Cette odeur. De l'herbe coupée ?
 [reco]
-|0|Tikhaïa, au début de la guerre. Mission de reconnaissance.
+|0|Tikhaïa, au début de la guerre. Mission de reconnaissance, pour l'armée.
 Angel|0|Compter les soldats, repérer les accès, repartir. Et personne ne doit me voir.
 [vera_ete]
 Vera|0|Bonjour, mon garçon. Tu cherches quelqu'un ?
@@ -98,3 +98,20 @@ Elior|2|Angel ? Tu trembles. Et ce n'est pas le froid.
 Angel|2|Vera avait raison. Je suis déjà venu ici.
 Elior|0|Et ce document que tu cherches ? Il est lié à tout ça ?
 Angel|3|Je ne sais pas. Mais sans lui, je ne serai jamais libre.
+# ---------- La découverte (faits validés, textes en PROPOSITION)
+[rapport]
+|0|Une caisse de l'armée, abandonnée dans la neige. Dedans, un dossier sur Tikhaïa.
+|0|« Un puits, une église, une tour de guet. Une seule sortie, au nord. Les habitants ne se doutent de rien. »
+Elior|2|Celui qui a écrit ça leur a livré tout le village.
+Angel|2|...C'est mon écriture.
+[embuscade]
+|0|« C'est lui ! L'éclaireur ! On le disait mort ! »
+Elior|1|On en parle après. Derrière nous !
+[choix]
+Elior|0|Ils t'ont reconnu, Angel. Qu'est-ce qui s'est passé ici ?
+[choix_dit]
+Angel|2|J'étais leur éclaireur. C'est mon rapport qui a vidé ce village.
+Elior|0|...Alors on va à la base. Et on ramène tout le monde.
+[choix_tait]
+Angel|0|Je ne sais plus. Avançons.
+Elior|0|Tu mens mal. Tu m'en parleras quand tu seras prêt.
