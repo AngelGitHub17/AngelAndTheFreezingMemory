@@ -53,5 +53,12 @@ def casquette(t):                                         # commandant Morozov (
     t.ellipse(50,18,3.2,3.4,(226,180,80),ep=.8); t.trait([(37,38),(35,46),(36.5,55)],(176,92,84),1.3)          # cicatrice
 for i,(e,b) in enumerate((("neutre",0),("colere",0),("inquiet",0),("neutre",2))):
     x=P.portrait(mo,e,0,b,avant_fn=casquette); im.paste(x.convert("RGBA").resize((64,64),Image.LANCZOS),(i*64,64))
+gh=next(dict(q) for q in P.PG.PERSOS if q["nom"]=="Habitant")
+gh.update(peau=(255,222,204),peau_ombre=(232,186,166),cheveux=(222,224,234),reflet=(250,250,255),yeux=(250,196,30),haut=(178,181,194),ceinture=(70,48,36),pantalon=(60,58,64),sourire=False)
+def tenue(t):                                             # Ghost : écharpe rouge et harnais (fiche validée)
+    t.forme(P.lisse([(33,75),(50,80),(67,75),(71,84),(50,92),(29,84)],6),(156,24,36),ep=1.0); t.forme(P.lisse([(60,84),(68,83),(71,99),(62,100)],5),(136,20,32),ep=.9)
+    t.forme([(26,90),(32,87),(36,100),(29,100)],(76,52,38),ep=.8)
+for i,(e,b) in enumerate((("neutre",0),("colere",0),("inquiet",0),("neutre",2))):
+    x=P.portrait(gh,e,0,b,avant_fn=tenue); x=x[0] if isinstance(x,tuple) else x; im.paste(x.convert("RGBA").resize((64,64),Image.LANCZOS),((4+i)*64,64))
 im.resize((2048,256)).convert("RGB").save("/tmp/p.png")
 im.save(R+"/gfx/portraits.png")

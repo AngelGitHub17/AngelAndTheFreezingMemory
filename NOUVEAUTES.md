@@ -2,6 +2,13 @@
 
 Une partie « ## X.Y » par version : elle devient le texte de la release.
 
+## 0.17
+- **Nouveau lieu : le fleuve gelé.** Une fois le village terminé, prends la route du fleuve : la partie continue.
+- **Ghost est jouable !** Tir rapide, visée à la lunette, coups de crosse, et trois fioles pour toute l'équipe. On joue maintenant à trois.
+- La glace noire craque puis cède, trois verrous à viser de loin, et un nouveau boss : le Foreur.
+- Les anciennes sauvegardes sont gardées.
+- Le titre de la bannière est encore plus grand, sur trois lignes.
+
 ## 0.16
 - Le titre de la bannière animée est redessiné : lettres plus grandes et plus épaisses, lisibles sur la console.
 

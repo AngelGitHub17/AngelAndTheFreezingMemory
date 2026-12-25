@@ -4,7 +4,7 @@ Demande de DidiKaria (24/12/2026). Comprise comme sur le jeu DS : **72 à 96 heu
 compteur de la sauvegarde (affiché sur « Continuer »). Objectif de travail : **84 heures**.
 
 ## Où on en est
-**3 zones sur 200** (0.6) : la forêt et le front, l'entrée du village, le souvenir d'été. Durée réelle à mesurer avec le compteur.
+**4 zones sur 200** (0.17) : la forêt et le front, l'entrée du village, le souvenir d'été, le fleuve gelé. Durée réelle à mesurer avec le compteur.
 
 ## Le calcul (PROPOSITION)
 
@@ -44,7 +44,7 @@ La présentation fixe deux parties et la fin ; le reste est à décider par Didi
 4. Objets, équipement, amélioration des pouvoirs, marchands (échanges et pièces)
 5. Personnages à qui parler et quêtes secondaires
 6. Conduite de véhicules (présentation)
-7. Ghost jouable, avec ses potions
+7. ~~Ghost jouable, avec ses potions~~ : fait (0.17)
 8. Succès, et code à donner à un autre joueur
 
 ## Ce qu'il faut de DidiKaria

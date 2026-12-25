@@ -158,3 +158,56 @@ Angel|3|...Merci.
 Elior|1|L'éclaireur. C'est toi, l'éclaireur.
 Angel|0|Avançons.
 
+
+# ---------- Le fleuve gelé : Ghost rejoint l'équipe (personnage validé, scène et textes en PROPOSITION)
+[fleuve]
+|0|Le fleuve. Plus rien ne bouge, même pas l'eau.
+Elior|0|La base est de l'autre côté. Il faut traverser.
+Angel|0|Alors on traverse.
+[avertir]
+|0|Un tir claque. La balle s'écrase dans la glace, juste devant eux.
+Elior|1|Un tireur ! Baisse-toi !
+|0|« La glace noire ne porte personne. Restez sur la blanche. »
+Angel|2|...Il nous a ratés exprès.
+[renfort]
+|0|Un soldat vacille. Personne ne l'a touché.
+Elior|3|On dirait que notre tireur a choisi son camp.
+[apparait]
+|0|Un homme descend de la péniche, un fusil sur l'épaule.
+Elior|0|C'est lui. Va lui parler. Moi, il m'énerve déjà.
+[attends]
+Angel|0|Pas sans savoir qui nous a aidés.
+[ghost]
+Ghost|0|Douze balles pour quatre soldats. C'est bruyant.
+Angel|0|Tu aurais pu nous tuer, tout à l'heure.
+Ghost|0|Oui.
+Elior|1|Charmant. Tu as un nom ?
+Ghost|0|Ghost. Vous allez à la base. Moi aussi.
+Angel|0|Pourquoi nous aider ?
+Ghost|0|Vous faites du bruit. Quand on vous regarde, on ne me voit pas.
+Elior|3|Je crois que c'était une blague.
+Ghost|0|Non.
+[ecluse]
+Ghost|0|L'écluse. Trois verrous rouges tiennent les chaînes.
+Ghost|0|Un sur la tour, un derrière nous sur le pont, un en haut du portique.
+Elior|0|Et comment on les atteint ?
+Ghost|0|On ne les atteint pas. On les vise.
+[ecluse_ok]
+Ghost|0|C'est ouvert. Passez devant.
+[foreur]
+|0|La glace tremble. Un géant avance, une tarière à la main.
+Ghost|0|Le Foreur. Il casse la glace sous les gens. Ne restez pas là où il frappe.
+Elior|1|Et toi, tu restes où ?
+Ghost|0|Derrière.
+[fleuve_fin_dit]
+Ghost|0|À la base, ils parlent d'un éclaireur revenu d'entre les morts.
+Angel|2|C'est moi.
+Elior|0|Et il est avec moi. Le reste, c'est du passé.
+Ghost|0|Je n'ai rien demandé.
+|0|Au bout de la route, les lumières de la base.
+[fleuve_fin_tait]
+Ghost|0|À la base, ils parlent d'un éclaireur revenu d'entre les morts.
+Angel|0|Des histoires de soldats.
+Elior|2|...
+Ghost|0|Je compte tout. Même les silences.
+|0|Au bout de la route, les lumières de la base.

@@ -130,7 +130,10 @@ for p in PIECES:
         if isinstance(c[0], str): X, Y = PLACE[c[0]]; tris.append((p, [(*v, *T_(X + a * 32, Y + b * 32)) for v, (a, b) in zip(s, c[1])]))
         else: i = idx[c]; tris.append((p, [(*v, *T_(i % 16 * 4 + 2, BAS + i // 16 * 4 + 2)) for v in s]))
 
-def pose(n, t):
+REDUIT, MONTE = .80, 2.1                                                                  # la scène laisse la place au titre, sur trois lignes
+tris = [(p, s if p in FACE else [(v[0] * REDUIT, v[1] * REDUIT + MONTE, v[2] * REDUIT, *v[3:]) for v in s]) for p, s in tris]
+def pose(n, t): a, *d = pose_(n, t); return (a, *[k * REDUIT for k in d])
+def pose_(n, t):
     """(rotation Y, translation x, y, z) d'un morceau à l'instant t, de 0 à 1."""
     s = lambda k, d=0.: math.sin(2 * math.pi * (k * t + d))          # noqa: E731
     def autour(x, z, a, y=0.): return a, x - (x * math.cos(a) + z * math.sin(a)), y, z - (-x * math.sin(a) + z * math.cos(a))
