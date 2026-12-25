@@ -2,7 +2,11 @@
 
 Une partie « ## X.Y » par version : elle devient le texte de la release.
 
+## 0.14
+- **Correction importante** : la bannière animée de la 0.13 faisait planter le menu HOME. La bannière fixe, qui marchait, est de retour.
+
 ## 0.13
+**À ne pas installer : sa bannière fait planter le menu HOME.**
 - Une bannière animée dans le menu HOME : Angel et Elior autour du feu, sous la neige.
 - Les dialogues sur fond blanc sont enfin visibles. Ils étaient cachés, et le jeu semblait bloqué en quittant les souvenirs du village.
 

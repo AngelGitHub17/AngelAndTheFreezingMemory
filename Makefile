@@ -1,8 +1,8 @@
 .SUFFIXES:
 -include $(DEVKITARM)/3ds_rules
-VERSION:=0.13
+VERSION:=0.14
 # version à publier comme jeu complet, même si une petite mise à jour suffirait
-COMPLET:=0.13
+COMPLET:=0.14
 APP_TITLE:=Angel and the Freezing Memory
 APP_DESCRIPTION:=Demo $(VERSION) - Un jeu de DidiKaria
 APP_AUTHOR:=DidiKaria - NounoursCorp
