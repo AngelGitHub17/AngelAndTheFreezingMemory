@@ -678,6 +678,7 @@ static void haut2D(void){
 	if(ETE&&etat==JEU){u32 g=CO(214,236,255,120),t=CO(214,236,255,0);C2D_DrawRectangle(0,0,.5f,34,240,g,t,g,t);C2D_DrawRectangle(366,0,.5f,34,240,t,g,t,g);C2D_DrawRectangle(0,0,.5f,400,22,g,g,t,t);txtO(8,4,.8f,CO(255,250,240,255),G_,"Souvenir");
 		if(So.vu>.02f)barre(150,10,100,10,So.vu,CO(220,40,30,255),CO(255,150,60,255));if(So.alerte>0){cadre(88,26,224,24,CO(40,8,12,225),CO(214,40,58,255));txt(200,28,.85f,CO(255,200,190,255),C_,0,"Repéré ! Recommence.");}}
 	if(zone&&V.etape==1&&V.phase&&!D.on&&etat==JEU){int n=3+V.ronde;cadre(110,8,180,34,CO(26,8,16,215),CO(214,40,58,255));txt(200,8,.8f,V.phase==1?CO(255,206,130,255):CO(140,255,170,255),C_,0,V.phase==1?"Écoute et regarde...":"À toi de jouer !");for(int i=0;i<n;i++)C2D_DrawCircleSolid(200+(i-(n-1)*.5f)*16,33,.5f,4,(V.phase==1?i<=V.pos:i<V.pos)?CO(255,190,90,255):CO(80,44,54,255));}
+	if(etat==FLASH)R_(0,0,400,240,CO(255,240,244,255*clampf(tEtat/1.6f,0,1)));   // sous la boîte de dialogue : sinon le texte est invisible
 	if(D.on){bool p=D.qui[0];cadre(6,162,388,72,CO(20,7,14,236),CO(214,40,58,255));float x=p?84:18;if(p){portrait(12,166,!strcmp(D.qui,"Morozov")?3:!strcmp(D.qui,"Vera")?2:!strcmp(D.qui,"Elior"),D.hum&3);}
 		int n=D.a;if(n>D.n)n=D.n;while(n<D.n&&((u8)D.t[n]&0xC0)==0x80)n++;if(p)txt(x,164,.9f,!strcmp(D.qui,"Vera")?CO(255,206,130,255):strcmp(D.qui,"Elior")?CO(240,80,96,255):CO(90,220,150,255),G_,0,"%s",D.qui);txt(x,p?182:172,D.n>(p?66:92)?.70f:.86f,CO(244,234,240,255),G_,392-x-8,"%.*s",n,D.t);
 		if(D.a>=D.n&&fmodf(temps,.8f)<.5f)C2D_DrawTriangle(376,222,CO(214,40,58,255),386,222,CO(214,40,58,255),381,229,CO(214,40,58,255),.5f);txt(390,150,.55f,CO(190,150,164,220),D_,0,"texte provisoire");}
@@ -685,7 +686,6 @@ static void haut2D(void){
 	if(toast!=0){float k=clampf(fabsf(toast)*2,0,1);txtO(392,6,.75f,CO(255,230,200,255*k),D_,toast>0?"Partie sauvegardée":"Sauvegarde impossible");}
 	if(etat==PAUSE){R_(0,0,400,240,CO(8,2,6,170));txt(200,70,1.7f,CO(255,236,240,255),C_,0,"Pause");txt(200,120,.85f,CO(226,206,214,255),C_,0,"START : reprendre\nSELECT : revenir au titre");if(DIT||TAIT)txt(200,176,.8f,DIT?CO(120,255,180,255):CO(255,170,120,255),C_,0,DIT?"Elior te fait confiance : il te protège.":"Elior garde ses distances : Angel frappe plus fort\nquand il est blessé.");}
 	if(etat==MORT){R_(0,0,400,240,CO(8,2,6,clampf(tEtat,0,1)*215));txt(200,78,1.9f,CO(214,40,58,255),C_,0,"Game over");if(tEtat>1)txt(200,136,.9f,CO(236,222,230,255),C_,0,"A : réessayer");}
-	if(etat==FLASH)R_(0,0,400,240,CO(255,240,244,255*clampf(tEtat/1.6f,0,1)));
 	if(etat==JEU&&tEtat<1)R_(0,0,400,240,CO(6,2,5,255*(1-tEtat)));
 }
 static bool perf;static float ips=60;
