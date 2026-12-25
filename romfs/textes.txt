@@ -115,3 +115,39 @@ Elior|0|...Alors on va à la base. Et on ramène tout le monde.
 [choix_tait]
 Angel|0|Je ne sais plus. Avançons.
 Elior|0|Tu mens mal. Tu m'en parleras quand tu seras prêt.
+# ---------- La nuit de l'explosion (faits validés : on a menti à Angel, l'explosion l'a rendu amnésique ; le reste est une PROPOSITION)
+[route]
+Angel|2|Cette porte... Elle était en feu.
+|0|Le sang bat dans ses tempes. L'odeur de la fumée revient.
+[nuit]
+|0|Tikhaïa, la nuit où tout s'est arrêté.
+|0|« Beau travail, l'éclaireur. Grâce à toi, on vide le village avant l'aube. »
+Angel|1|Vous m'aviez juré que c'était pour les protéger !
+Angel|1|La cloche. Si je la sonne, ils auront une chance de fuir.
+[nuit_cloche]
+|0|Le bourdon réveille la vallée. Des portes s'ouvrent, des gens courent vers le nord.
+Angel|1|La porte est fermée. Ils sont pris au piège. Vite !
+[nuit_porte]
+Angel|1|Allez... Ouvre-toi !
+|0|Derrière lui, un camion de munitions prend feu.
+[reveil_dit]
+Elior|2|Angel ! Reste avec moi. Tu as crié.
+Angel|2|On m'a menti, Elior. J'ai voulu les prévenir. Et puis tout a explosé.
+Elior|0|Alors tu n'as pas livré ce village. Tu as essayé de le sauver.
+Angel|2|Il me manque encore des morceaux. Beaucoup de morceaux.
+Elior|3|On les cherchera à deux.
+[reveil_tait]
+Elior|2|Angel ! Qu'est-ce que tu as vu ?
+Angel|0|Rien. Un vertige.
+Elior|1|Tu as crié « ouvre-toi ». Ce n'était pas un vertige.
+Angel|2|...Plus tard.
+[dernier]
+|0|Des pas lourds sur la route du fleuve.
+Elior|1|Une patrouille. Et un gros, devant.
+[fin_dit]
+Elior|0|Tu vois ? À deux, ça passe.
+Angel|3|...Merci.
+[fin_tait]
+Elior|0|Tu te bats comme si tu voulais avoir mal.
+Angel|0|Avançons.
+

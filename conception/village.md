@@ -6,7 +6,7 @@
 Tikhaïa (« la silencieuse ») s'est vidé en une nuit. Les tables sont encore mises, mais la cloche de l'église
 sonne toute seule et attire les soldats.
 
-## Ce qui est jouable (0.7)
+## Ce qui est jouable (0.8)
 1. Angel et Elior entrent dans le village. Une seule fenêtre est éclairée.
 2. **Vera**, vieille habitante cachée chez elle, refuse d'ouvrir tant que les cloches sonnent.
 3. **Énigme des cloches** : l'église joue un air (son + lumière), on le répète sur quatre petites cloches ;
@@ -23,6 +23,20 @@ sonne toute seule et attire les soldats.
    Il travaillait **pour l'armée**, et **son rapport a causé ce qui est arrivé au village** (décidé par DidiKaria).
    Des soldats le reconnaissent et attaquent. Ensuite, le joueur choisit : dire la vérité à Elior, ou se taire.
    Le choix est enregistré dans la sauvegarde.
+9. **La nuit de l'explosion** : second souvenir. On avait **menti** à Angel sur le but de son rapport (décidé par
+   DidiKaria). Il sonne la cloche pour prévenir les habitants, puis tente d'ouvrir la porte nord. Une **explosion qui
+   aurait dû le tuer** le laisse **amnésique d'une partie de sa vie** (décidé par DidiKaria). C'est pour cela que
+   l'armée le croyait mort. La cloche, la porte et le camion de munitions sont des propositions.
+10. Dernier combat sur la route du fleuve.
+
+## Les conséquences du choix (principe validé, détails en PROPOSITION)
+| | Dire la vérité | Garder le silence |
+|---|---|---|
+| Au réveil | Elior soutient Angel | Elior voit qu'il ment |
+| En combat | Elior protège Angel quand il est en danger, et frappe plus fort | Angel frappe 35 % plus fort quand il est blessé, mais seul |
+| Plus tard | Confiance forte | Elior peut découvrir la vérité par quelqu'un d'autre |
+
+Aucun des deux choix n'est « le mauvais ».
 
 **Secret :** cinq éclats de mémoire cachés. Réunis, ils montrent le village en plein été.
 
@@ -34,6 +48,6 @@ sonne toute seule et attire les soldats.
 - La maison du maire : la première page du document, arrachée.
 
 ## À décider par DidiKaria
-- Le choix (dire la vérité ou se taire) doit-il avoir des conséquences plus tard ?
-- Angel savait-il à quoi servirait son rapport ?
-- Pourquoi l'armée le croyait-elle mort ?
+- Jusqu'où vont les conséquences du choix : une scène, un combat, la fin du jeu ?
+- Qui a menti à Angel ? Un officier que l'on retrouvera à la base ?
+- Que sont devenus les habitants que la cloche a réveillés ?

@@ -1,7 +1,7 @@
 .SUFFIXES:
 -include $(DEVKITARM)/3ds_rules
 APP_TITLE:=Angel and the Freezing Memory
-APP_DESCRIPTION:=Demo 0.7 - Un jeu de DidiKaria
+APP_DESCRIPTION:=Demo 0.8 - Un jeu de DidiKaria
 APP_AUTHOR:=DidiKaria - NounoursCorp
 T:=build$(SUF)
 ARCH:=-march=armv6k -mtune=mpcore -mfloat-abi=hard -mtp=soft

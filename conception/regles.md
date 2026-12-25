@@ -14,7 +14,9 @@
 - Ghost rejoint le groupe au **premier quart** du jeu.
 - Le découpage de `duree.md` est validé.
 - L'histoire du village (`village.md`) est validée ; Angel y est venu en reconnaissance au début de la guerre,
-  pour l'armée. Son rapport a causé ce qui est arrivé au village.
+  pour l'armée. Son rapport a causé ce qui est arrivé au village, mais **on lui avait menti** sur son but.
+- Une explosion qui aurait dû le tuer l'a rendu amnésique d'une partie de sa vie ; l'armée le croyait mort.
+- Le choix de dire la vérité à Elior ou non a des conséquences.
 - La fiche de Ghost est validée.
 - Durée : **au moins 3 à 4 jours de jeu** (voir `duree.md`).
 
