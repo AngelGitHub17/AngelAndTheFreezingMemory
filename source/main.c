@@ -1,6 +1,10 @@
-// Angel and the Freezing Memory — démo 0.10 (Nintendo 3DS)
+// Angel and the Freezing Memory (Nintendo 3DS)
 // Jeu et univers : DidiKaria. Moteur : citro3d / citro2d.
 #include <3ds.h>
+#include "maj.h"   // données : la mise à jour installée d'abord, le jeu de base ensuite
+#ifndef VERSION
+#define VERSION "?"
+#endif
 #include <citro3d.h>
 #include <citro2d.h>
 #include <tex3ds.h>
@@ -40,7 +44,7 @@ static struct{bool on;int e,v;float t,cz;}Nu;   // cz : position du commandant M
 static float GH[L/2+1][W/2+1];static u8 G[L*2][W*2];
 static C3D_Tex atlas;static C2D_SpriteSheet shLogo,shPort,shCarte;static C2D_Font police;static C2D_TextBuf tbuf;
 static int M(const char*n){for(u32 i=0;i<nmods;i++)if(!strncmp(mods[i].nom,n,16))return i;J("modele absent %s",n);return 0;}
-static void*lire(const char*nom,u32*t,bool lin){char p[64];snprintf(p,64,"romfs:/%s",nom);FILE*f=fopen(p,"rb");if(!f){J("absent %s",nom);if(t)*t=0;return NULL;}
+static void*lire(const char*nom,u32*t,bool lin){FILE*f=majOuvrir(nom);if(!f){J("absent %s",nom);if(t)*t=0;return NULL;}
 	fseek(f,0,SEEK_END);u32 n=ftell(f);rewind(f);void*b=lin?linearAlloc(n):malloc(n+1);if(b){fread(b,1,n,f);if(!lin)((char*)b)[n]=0;}else J("memoire %s",nom);fclose(f);if(t)*t=n;return b;}
 static float sol(float x,float z){x=clampf(x,0,W-.01f)/2;z=clampf(z,0,L-.01f)/2;int i=x,j=z;float a=x-i,b=z-j;
 	return (GH[j][i]*(1-a)+GH[j][i+1]*a)*(1-b)+(GH[j+1][i]*(1-a)+GH[j+1][i+1]*a)*b;}
@@ -193,7 +197,7 @@ static void dlgSuite(void){if(D.a<D.n){D.a=D.n;return;}son(S_BIP,.6f);if(!dlgLig
 #define PORTE_Z PORTES_Z[zone]
 #define PORTE_X PORTES_X[zone]
 static void porteG(bool b){int c=PORTE_X*2;for(int j=PORTE_Z*2-1;j<(int)(PORTE_Z*2)+1;j++)for(int i=c-5;i<c+5;i++)G[j][i]=b?3:0;}
-static void chargeZone(int z){zone=z;char n[32];snprintf(n,32,"romfs:/zone%d.bin",z);FILE*f=fopen(n,"rb");if(!f){J("zone absente");return;}u32 nv;fread(&nv,4,1,f);fread(bloc,1,sizeof bloc,f);fread(GH,1,sizeof GH,f);fread(G,1,sizeof G,f);if(nv>vzMax)J("zone trop grande");else fread(vz,sizeof(Som),nv,f);fclose(f);GSPGPU_FlushDataCache(vz,nv*sizeof(Som));J("zone %d chargee",z);}
+static void chargeZone(int z){zone=z;char n[32];snprintf(n,32,"zone%d.bin",z);FILE*f=majOuvrir(n);if(!f){J("zone absente");return;}u32 nv;fread(&nv,4,1,f);fread(bloc,1,sizeof bloc,f);fread(GH,1,sizeof GH,f);fread(G,1,sizeof G,f);if(nv>vzMax)J("zone trop grande");else fread(vz,sizeof(Som),nv,f);fclose(f);GSPGPU_FlushDataCache(vz,nv*sizeof(Som));J("zone %d chargee",z);}
 static void place(int i){Ennemi*e=&en[i];memset(e,0,sizeof*e);if(DEP[i].dx>50){e->e=E_RIEN;return;}float z=DEP[i].z;e->type=DEP[i].t;e->x=e->x0=CHEMINS[zone][(int)z]+DEP[i].dx;e->z=e->z0=z;e->a=PI;e->pv=e->pvm=(e->type==2?240:e->type==1?26:36)*(zone?1.45f:1);e->ph=i;
 	if(!libre(e->x,e->z,.4f)){for(float r=.5f;r<4;r+=.5f)for(int k=0;k<8;k++)if(libre(e->x0+r*sinf(k*PI/4),z+r*cosf(k*PI/4),.4f)){e->x=e->x0+=r*sinf(k*PI/4);e->z=e->z0+=r*cosf(k*PI/4);return;}}}
 static void sonneur(void);
@@ -636,7 +640,7 @@ static bool ecran(float x,float y,float z,float*sx,float*sy){C3D_FVec p=Mtx_Mult
 static void haut2D(void){
 	C3D_AlphaTest(false,GPU_ALWAYS,0);C3D_AlphaBlend(GPU_BLEND_ADD,GPU_BLEND_ADD,GPU_SRC_ALPHA,GPU_ONE_MINUS_SRC_ALPHA,GPU_SRC_ALPHA,GPU_ONE_MINUS_SRC_ALPHA);
 	if(etat==TITRE){C2D_DrawRectangle(0,0,.5f,400,130,CO(10,3,8,190),CO(10,3,8,190),CO(10,3,8,0),CO(10,3,8,0));C2D_DrawImageAt(C2D_SpriteSheetGetImage(shLogo,0),8,6,.5f,NULL,1,1);
-		C2D_DrawRectangle(0,180,.5f,400,60,CO(10,3,8,0),CO(10,3,8,0),CO(10,3,8,230),CO(10,3,8,230));if(fmodf(temps,1.2f)<.85f)txtO(200,200,.9f,CO(255,236,240,255),C_,svOK?"A : continuer    X : nouvelle partie":"Appuie sur A");txtO(396,223,.62f,CO(214,170,184,255),D_,"Démo 0.10");txtO(4,223,.62f,CO(214,170,184,255),G_,"Un jeu de DidiKaria");
+		C2D_DrawRectangle(0,180,.5f,400,60,CO(10,3,8,0),CO(10,3,8,0),CO(10,3,8,230),CO(10,3,8,230));if(fmodf(temps,1.2f)<.85f)txtO(200,200,.9f,CO(255,236,240,255),C_,svOK?"A : continuer    X : nouvelle partie":"Appuie sur A");txtO(396,223,.62f,CO(214,170,184,255),D_,"Démo " VERSION);txtO(4,223,.62f,CO(214,170,184,255),G_,"Un jeu de DidiKaria");
 		if(tEtat<1.2f)R_(0,0,400,240,CO(6,2,5,255*(1-tEtat/1.2f)));return;}
 	if(etat==GALERIE){static const char*N[6]={"Angel","Elior","Elior","Ghost","Morozov","???"},*H[6]={"1,95 m","1,88 m\nVeste sombre","1,88 m\nTenue d'hôtel","1,82 m","1,95 m\nCommandant","Souvenir perdu"};txtO(12,6,1.5f,CO(255,238,242,255),G_,N[GA.qui]);txtO(12,42,.8f,CO(255,214,150,255),G_,H[GA.qui]);return;}
 	if(etat==FIN){R_(0,0,400,240,CO(8,2,6,255));float a=clampf(tEtat/1.5f,0,1);txt(200,46,1.7f,CO(230,60,76,255*a),C_,0,"À suivre...");txt(200,96,.9f,CO(236,222,230,255*a),C_,0,"Niveau %d   Ennemis vaincus : %d",J1.niv,J1.tues);txt(200,118,.78f,CO(236,222,230,255*a),C_,0,"Pièces : %d   Éclats : %d/5   Temps : %d min %02d",J1.pieces,__builtin_popcount(V.ecl&31),(int)tJeu/60,(int)tJeu%60);for(int k=0,y=146;k<2;k++)if(IP[k].n>120){txt(200,y,.8f,CO(140,255,170,255*a),C_,0,"%s : %.0f images/s (minimum %.0f)",k?"Avec relief":"Sans relief",IP[k].n/IP[k].s,IP[k].min);y+=18;}
@@ -691,7 +695,7 @@ static void bas2D(void){
 }
 
 int main(void){
-	osSetSpeedupEnable(true);gfxInitDefault();gfxSet3D(true);romfsInit();
+	osSetSpeedupEnable(true);gfxInitDefault();gfxSet3D(true);majInit();
 #ifdef AUTOTEST
 	jl=fopen("sdmc:/angel_test.txt","w");
 #endif
@@ -700,10 +704,12 @@ int main(void){
 	u32 t;void*sh=lire("scene.shbin",&t,false);dvlb=DVLB_ParseFile(sh,t);shaderProgramInit(&prog);shaderProgramSetVsh(&prog,&dvlb->DVLE[0]);
 #define U(v,n) v=shaderInstanceGetUniformLocation(prog.vertexShader,n)
 	U(uVp,"vp");U(uMdl,"mdl");U(uLdir,"ldir");U(uAmb,"amb");U(uDif,"dif");U(uLpos,"lpos");U(uLcol,"lcol");U(uTei,"teinte");U(uPlus,"plus");U(uFog,"fogp");
-	FILE*f=fopen("romfs:/modeles.bin","rb");u32 h[2];fread(h,4,2,f);nmods=h[0];mods=malloc(nmods*sizeof(Modele));fread(mods,sizeof(Modele),nmods,f);vbo=linearAlloc(h[1]*sizeof(Som));fread(vbo,sizeof(Som),h[1],f);fclose(f);
-	for(int i=0;i<3;i++){char n[32];snprintf(n,32,"romfs:/zone%d.bin",i);f=fopen(n,"rb");u32 k=0;fread(&k,4,1,f);fclose(f);if(k>vzMax)vzMax=k;}vz=linearAlloc(vzMax*sizeof(Som));if(!vz)J("memoire zones");chargeZone(0);textes=lire("textes.txt",NULL,false);
-	f=fopen("romfs:/atlas.t3x","rb");Tex3DS_Texture tx=Tex3DS_TextureImportStdio(f,&atlas,NULL,false);fclose(f);Tex3DS_TextureFree(tx);C3D_TexSetFilter(&atlas,GPU_NEAREST,GPU_NEAREST);
-	shLogo=C2D_SpriteSheetLoad("romfs:/logo.t3x");shPort=C2D_SpriteSheetLoad("romfs:/portraits.t3x");shCarte=C2D_SpriteSheetLoad("romfs:/carte.t3x");police=C2D_FontLoad("romfs:/pixel.bcfnt");tbuf=C2D_TextBufNew(4096);
+	FILE*f=majOuvrir("modeles.bin");u32 h[2];fread(h,4,2,f);nmods=h[0];mods=malloc(nmods*sizeof(Modele));fread(mods,sizeof(Modele),nmods,f);vbo=linearAlloc(h[1]*sizeof(Som));fread(vbo,sizeof(Som),h[1],f);fclose(f);
+	for(int i=0;i<3;i++){char n[32];snprintf(n,32,"zone%d.bin",i);f=majOuvrir(n);u32 k=0;fread(&k,4,1,f);fclose(f);if(k>vzMax)vzMax=k;}vz=linearAlloc(vzMax*sizeof(Som));if(!vz)J("memoire zones");chargeZone(0);textes=lire("textes.txt",NULL,false);
+	f=majOuvrir("atlas.t3x");Tex3DS_Texture tx=Tex3DS_TextureImportStdio(f,&atlas,NULL,false);fclose(f);Tex3DS_TextureFree(tx);C3D_TexSetFilter(&atlas,GPU_NEAREST,GPU_NEAREST);
+	char ch[128];
+#define CH_(n) majChemin(n,ch,sizeof ch)
+	shLogo=C2D_SpriteSheetLoad(CH_("logo.t3x"));shPort=C2D_SpriteSheetLoad(CH_("portraits.t3x"));shCarte=C2D_SpriteSheetLoad(CH_("carte.t3x"));police=C2D_FontLoad(CH_("pixel.bcfnt"));tbuf=C2D_TextBufNew(4096);
 	for(int i=0;i<2;i++)dyn[i]=linearAlloc(DYNMAX*sizeof(Som));
 	cAngel=corps("a");cElior=corps("e");cHotel=corps("h");cGhost=corps("g");mFusilG=M("fusil_g");mBoucl=M("bouclier");mCloche=M("cloche");mBourdon=M("bourdon");mMasse=M("masse");mEclat=M("eclat");mCoffre=M("coffre");cVera=corps("v");cMoro=corps("m");cInc=corps("n");cSold=corps("s");cFus=corps("f");cLourd=corps("b");mEpee=M("epee");mPisto=M("pistolet");mFusil=M("fusil");mSabre=M("sabre");mMarteau=M("marteau");mCrist=M("cristaux");mMem=M("memoire");mBras[0]=M("brasero0");mBras[1]=M("brasero1");mBras[2]=M("brasero2");mFlam=M("flamme");mBatt=M("battant");mGel=M("gel");mArc=M("arc");mOmbre=M("ombre");mPiece=M("piece");mCiel=M("ciel");mVille=M("ville");
 	sonInit();J("charge ok, son %d, lineaire libre %lu Ko",sonOK,(unsigned long)linearSpaceFree()/1024);
@@ -756,5 +762,5 @@ if(etat==JEU&&(hidKeysDown()&KEY_SELECT))perf=!perf;
 			C2D_Flush();}
 		C2D_Prepare();C3D_AlphaBlend(GPU_BLEND_ADD,GPU_BLEND_ADD,GPU_SRC_ALPHA,GPU_ONE_MINUS_SRC_ALPHA,GPU_SRC_ALPHA,GPU_ONE_MINUS_SRC_ALPHA);bas2D();C3D_FrameEnd(0);
 	}
-	if(sonOK)ndspExit();C2D_Fini();C3D_Fini();romfsExit();gfxExit();return 0;
+	if(sonOK)ndspExit();C2D_Fini();C3D_Fini();if(majPresente)romfsUnmount("maj");romfsExit();gfxExit();return 0;
 }

@@ -4,7 +4,7 @@ Jeu **Nintendo 3DS** (homebrew) en vraie 3D : aventure, combats et énigmes dans
 Guerre froide, aux portes de Stalingrad. Histoire et personnages imaginés par **DidiKaria** (NounoursCorp),
 dans le même univers que [Angel and The Life Broken](https://github.com/AngelGitHub17/AngelAndTheLifeBroken).
 
-> Projet en cours de développement — **démo 0.10**, textes provisoires.
+> Projet en cours de développement — **démo 0.11**, textes provisoires.
 
 ![Captures de la démo](conception/apercu.png)
 
@@ -14,7 +14,8 @@ dans le même univers que [Angel and The Life Broken](https://github.com/AngelGi
 
 Il faut une 3DS ou 2DS avec un custom firmware (Luma3DS). Fichiers dans [**Releases**](../../releases).
 
-- `.cia` : à installer avec FBI, le jeu apparaît dans le menu HOME ;
+- `.cia` : à installer avec FBI ou NounoursStore, le jeu apparaît dans le menu HOME ;
+- `-maj.cia` : une mise à jour, seulement si le jeu complet est déjà installé (la sauvegarde est gardée) ;
 - `.3dsx` : à copier dans `/3ds/` sur la carte SD, puis à lancer avec le Homebrew Launcher.
 
 Pas de son ? Menu Rosalina (L + Bas + SELECT), *Miscellaneous options*, *Dump DSP firmware*, puis relancer le jeu.
@@ -42,8 +43,23 @@ Prérequis : [devkitARM](https://devkitpro.org/) avec `3ds-dev`, Python 3 avec `
 ```sh
 make donnees        # génère modèles 3D, décor, musiques, bruitages, logo
 make                # build/jeu.3dsx
-cia/faire_cia.sh    # build/jeu.cia (makerom et bannertool nécessaires)
+cia/faire_cia.sh base   # le jeu complet, ou « maj » pour une mise à jour (makerom et bannertool nécessaires)
 ```
+
+### Publier une version
+
+Le jeu suit les mises à jour natives de la 3DS, distribuées par NounoursStore
+([mode d'emploi et outils](https://nounourscorp.fr/store3ds/outils-maj-3ds.zip)).
+
+1. Changer `VERSION` dans le `Makefile` (par exemple `0.12`), puis `make`.
+2. `cia/faire_cia.sh maj` : crée `AngelAndTheFreezingMemory-0.12-maj.cia`, avec seulement ce qui a changé depuis le dernier jeu complet.
+   Si elle dépasse la moitié du jeu, faire plutôt `cia/faire_cia.sh base`.
+3. Créer la release `v0.12` et y joindre le fichier **sans changer son nom**. La boutique la trouve toute seule.
+
+- Garder tous les `base-*.json` dans le dépôt, et ne jamais changer `UniqueId` dans `cia/jeu.rsf`.
+- Dans le code, ouvrir les données avec `majOuvrir` ou `majChemin` (`source/maj.h`), jamais avec `romfs:/`.
+
+### Le dépôt
 
 - `romfs/textes.txt` : tous les textes du jeu
 - `outils/` : générateurs (modèles, sons, interface, portraits)
