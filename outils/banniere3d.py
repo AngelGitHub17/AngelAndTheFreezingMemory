@@ -3,7 +3,8 @@
 
 Même méthode que la bannière d'Angel and The Life Broken : le squelette du fichier vient de bannertool, on y met nos
 triangles, notre image et une animation de 4 secondes en boucle. Le menu HOME n'éclaire rien : la lumière est calculée ici
-et rangée dans une palette. Les triangles sont triés du fond vers l'avant.
+et rangée dans une palette. Le menu fait tourner la bannière : la scène est donc complète, dos compris, et la console cache
+elle-même ce qui est derrière (profondeur activée dans la matière).
 « apercu » relit le fichier fabriqué et dessine l'animation dans build/apercu_banniere.png."""
 import math, os, random, struct, subprocess, sys
 import numpy as np
@@ -29,15 +30,15 @@ def ech(k): m = np.eye(4); m[0, 0] = m[1, 1] = m[2, 2] = k; return m
 def fils(p, x, y, z, rx=0, ry=0, rz=0): return p @ tr(x, y, z) @ rot("y", ry) @ rot("x", rx) @ rot("z", rz)
 
 faces = {}                                                                                # morceau -> [(profondeur, sommets, couleur ou visage)]
-LUM = np.array([-.42, .62, .66]); LUM /= np.linalg.norm(LUM)
+LUM = np.array([-.42, .62, .66]); LUM /= np.linalg.norm(LUM); DOS = np.array([.5, .3, -.81])
 def ajoute(piece, nom, m, feu=None, plein=False, teinte=(1, 1, 1)):
-    """Pose un modèle : ne garde que les faces tournées vers nous, et calcule leur couleur."""
+    """Pose un modèle entier et calcule la couleur de ses faces."""
     v = MOD[nom] if isinstance(nom, str) else nom; P = v["p"] @ m[:3, :3].T + m[:3, 3]; N = v["n"] @ m[:3, :3].T; N /= np.linalg.norm(N, axis=1)[:, None] + 1e-9
     for k in range(0, len(v), 3):
         a, b, c = P[k:k + 3]; g = np.cross(b - a, c - a); s = np.linalg.norm(g)
-        if s < 1e-7 or g[2] / s < .02: continue
+        if s < 1e-7: continue
         uv = v["t"][k:k + 3] * (1, 1); px = uv[:, 0] * 256; py = (1 - uv[:, 1]) * 256; cx, cy = px.mean(), py.mean(); q = (a + b + c) / 3; n = N[k:k + 3].mean(0)
-        l = 1.12 if plein else .60 + .62 * max(0, n @ LUM); col = np.array([l, l, l * 1.04])
+        l = 1.12 if plein else .60 + .62 * max(0, n @ LUM) + .34 * max(0, n @ DOS); col = np.array([l, l, l * 1.04])
         if feu is not None and not plein:
             f = feu - q; d = np.linalg.norm(f); col += np.array([.85, .36, .12]) * max(0, n @ (f / d) * .8 + .2) * max(0, 1 - d / 11) ** 1.2
         vis = next((i for i, (X, Y) in VISAGES.items() if X <= cx < X + 32 and Y <= cy < Y + 32), None)
@@ -73,28 +74,30 @@ def cone(y0, y1, r0, r1, n=8, ph=0.):
         o += [(p(a, r0, y0), p(b, r0, y0), p(b, r1, y1))] + ([(p(a, r0, y0), p(b, r1, y1), p(a, r1, y1))] if r1 > 0 else [])
     return o
 def sapin(x, z, k, ph):
-    m = tr(x, SOL + .2, z) @ ech(k); ajoute("decor", forme(cone(0, 1.2, .28, .24, 6, ph), (.34, .22, .20)), m, FEU)
+    m = tr(x, y_sol(x, z) - .15, z) @ ech(k); ajoute("decor", forme(cone(0, 1.2, .28, .24, 6, ph), (.34, .22, .20)), m, FEU)
     for j in range(4):
         y, r = .8 + j * 1.25, 1.75 - j * .38; ajoute("decor", forme(cone(y, y + 1.9, r, 0, 9, ph + j), (.17, .30, .30)), m, FEU); ajoute("decor", forme(cone(y + .62, y + 1.98, r * .80, 0, 9, ph + j), (.90, .93, 1.05 / 1.05)), m, FEU)
 
-# --- la scène : environ 26 unités de large, le sol penche un peu vers nous
-SOL = -.7; K = 5.0; FEU = np.array([0, SOL + 1.6, 1.6])
-PIECES = ["neige_loin", "decor", "souvenir", "elior", "angel", "feu", "titre", "neige_pres"]
+# --- la scène : environ 26 unités de large, sur une butte de neige que l'on voit de tous les côtés
+SOL = -1.0; K = 4.6; FEU = np.array([0, SOL + 1.6, 1.6]); BUTTE = 1.4
+def y_sol(x, z):
+    d = math.hypot(x / 12.4, (z + .6) / 6.0); return SOL - (BUTTE * d * d * .55 if d < .6 else BUTTE * (.198 + (d - .6) / .4 * .802))
+PIECES = ["decor", "souvenir", "elior", "angel", "feu", "neige_loin", "neige_pres", "titre", "titre_dos", "lueur"]          # la lueur, transparente, en dernier
 r = random.Random(4)
 def neige(t):
     return (.93, .94, 1.) if t[0][1] + t[1][1] + t[2][1] > -.4 else (.56, .56, .78)
 ile = []
 for i in range(24):                                                                       # une île de neige, plus sombre dessous
     a, b = i * math.pi / 12, (i + 1) * math.pi / 12; p = lambda q, k, y, e=0: (12.4 * k * math.sin(q) * (1 + .03 * math.sin(q * 5)), y, 6.0 * k * math.cos(q) * (1 + .04 * math.sin(q * 7)))          # noqa: E731
-    ile += [((0, .25, 0), p(a, .6, .16), p(b, .6, .16)), (p(a, .6, .16), p(a, 1, 0), p(b, 1, 0)), (p(a, .6, .16), p(b, 1, 0), p(b, .6, .16)), (p(a, 1, 0), p(a, .93, -.9), p(b, .93, -.9)), (p(a, 1, 0), p(b, .93, -.9), p(b, 1, 0)),
-            (p(a, .93, -.9), p(a, .55, -2.3), p(b, .55, -2.3)), (p(a, .93, -.9), p(b, .55, -2.3), p(b, .93, -.9))]
-ajoute("decor", forme(ile, neige), tr(0, SOL, -.6) @ rot("x", .16), FEU)
-for x, z, k, ph in ((-9.2, -3.6, 1.55, .3), (9.3, -3.4, 1.65, 1.1), (-5.6, -5.0, 1.75, 2.), (5.7, -5.2, 1.7, .8), (0, -5.8, 1.5, .1)): sapin(x, z, k, ph)
-BASE = lambda x, z, a, k=1.: tr(x, SOL + .28 - .10 * z, z) @ rot("y", a) @ ech(K * k)          # noqa: E731
+    ile += [((0, BUTTE, 0), p(a, .6, BUTTE * .802), p(b, .6, BUTTE * .802)), (p(a, .6, BUTTE * .802), p(a, 1, 0), p(b, 1, 0)), (p(a, .6, BUTTE * .802), p(b, 1, 0), p(b, .6, BUTTE * .802)), (p(a, 1, 0), p(a, .93, -.9), p(b, .93, -.9)), (p(a, 1, 0), p(b, .93, -.9), p(b, 1, 0)),
+            (p(a, .93, -.9), p(a, .55, -2.3), p(b, .55, -2.3)), (p(a, .93, -.9), p(b, .55, -2.3), p(b, .93, -.9)), (p(a, .55, -2.3), (0, -2.6, 0), p(b, .55, -2.3))]
+ajoute("decor", forme(ile, neige), tr(0, SOL - BUTTE, -.6), FEU)
+for x, z, k, ph in ((-10., -1.8, 1.15, .3), (10.1, -1.6, 1.2, 1.1), (-7.3, -4.2, 1.5, 2.), (7.4, -4.3, 1.45, .8), (0, -5.2, 1.3, .1)): sapin(x, z, k, ph)
+BASE = lambda x, z, a, k=1.: tr(x, y_sol(x, z) + .02, z) @ rot("y", a) @ ech(K * k)          # noqa: E731
 perso("elior", "e", BASE(4.1, -.2, -.34, .964), FEU, ap=(.10, .55), ae=(.45, 1.15), ar=(.16, .10), hy=-.18)
 perso("angel", "a", BASE(-4.0, .2, .32), FEU, epees=True, hy=.14)
-for a in (0, 1.05, 2.1): ajoute("feu", forme([(tuple(q[0]), tuple(q[1]), tuple(q[2])) for q in cone(-1.5, 1.5, .26, .22, 6)], (.40, .25, .18)), tr(0, SOL + .35, 1.6) @ rot("y", a) @ rot("x", math.pi / 2 - .12), FEU)
-for a, k in ((.3, 1.), (2.2, .78)): ajoute("feu", "flamme", tr(0, SOL + .35, 1.9 + .2 * k) @ rot("y", a) @ ech(3.4 * k), plein=True)
+for a in (0, 1.05, 2.1): ajoute("feu", forme([(tuple(q[0]), tuple(q[1]), tuple(q[2])) for q in cone(-1.5, 1.5, .26, .22, 6)], (.40, .25, .18)), tr(0, SOL + .1, 1.6) @ rot("y", a) @ rot("x", math.pi / 2 - .12), FEU)
+for a, k in ((.3, 1.), (2.2, .78)): ajoute("feu", "flamme", tr(0, SOL + .1, 1.9 + .2 * k) @ rot("y", a) @ ech(3.4 * k), plein=True)
 ajoute("souvenir", "memoire", tr(0, SOL + 6.9, -1.2) @ rot("y", .4) @ ech(2.1), plein=True)
 
 # --- l'image : le titre du jeu, les visages, la palette, un flocon et une lueur
@@ -109,22 +112,23 @@ cols = sorted({c for p in faces.values() for _, _, c in p if not isinstance(c[0]
 for i in range(256): atlas.paste((*pal[i * 3:i * 3 + 3], 255), (i % 16 * 4, BAS + i // 16 * 4, i % 16 * 4 + 4, BAS + i // 16 * 4 + 4))
 
 tris = []; T_ = lambda x, y: (x / 256, 1 - y / 256)          # noqa: E731
-def rect(piece, x0, y0, x1, y1, z, u0, v0, u1, v1):
+def rect(piece, x0, y0, x1, y1, z, u0, v0, u1, v1, dos=False):
+    if dos: x0, x1 = x1, x0                                                               # vu de derrière, et lisible dans ce sens
     a, b, c, d = (x0, y0, z, *T_(u0, v1)), (x1, y0, z, *T_(u1, v1)), (x1, y1, z, *T_(u1, v0)), (x0, y1, z, *T_(u0, v0)); tris.extend([(piece, [a, b, c]), (piece, [a, c, d])])
 def flocons(piece, n, z0, z1, periode, t0, t1, graine):
     """Le motif se répète tous les « periode » : la chute se rejoue sans que l'on voie le raccord."""
     g = random.Random(graine)
     for _ in range(n):
         x, y, z, t = g.uniform(-14, 14), g.uniform(0, periode), g.uniform(z0, z1), g.uniform(t0, t1); k = -13 + y
-        while k < 13 + periode: rect(piece, x - t, k - t, x + t, k + t, z, 176, BAS, 192, BAS + 16); k += periode
+        while k < 13 + periode: [rect(piece, x - t, k - t, x + t, k + t, z, 176, BAS, 192, BAS + 16, d) for d in (False, True)]; k += periode
 for p in PIECES:
-    if p == "feu": rect(p, -5, SOL - 2.2, 5, SOL + 6.2, .3, 140, BAS, 172, BAS + 32)
-    if p == "neige_loin": flocons(p, 22, -7, -3, 8, .10, .16, 1)
+    if p == "lueur": [rect(p, -5, SOL - 2.2, 5, SOL + 6.2, .3, 140, BAS, 172, BAS + 32, d) for d in (False, True)]
+    if p == "neige_loin": flocons(p, 20, -8, -3, 8, .10, .16, 1)
     if p == "neige_pres": flocons(p, 11, 3, 6, 12, .14, .24, 2)
-    if p == "titre":
-        w = 22.6; h = w * H_ / L_; y = -8.5
-        for k in range(9): rect(p, -w / 2, y, w / 2, y + h, 3.0 + 1.3 * k / 9, 1, H_ + 3, 1 + L_, 2 * H_ + 3)
-        rect(p, -w / 2, y, w / 2, y + h, 4.4, 1, 1, 1 + L_, 1 + H_)
+    if p in ("titre", "titre_dos"):                                                       # un titre devant, un autre derrière
+        w = 22.6; h = w * H_ / L_; y = -10.4; d = p == "titre_dos"; z = -1 if d else 1
+        for k in range(7): rect(p, -w / 2, y, w / 2, y + h, z * (3.0 + 1.3 * k / 7 + 1.9 * d), 1, H_ + 3, 1 + L_, 2 * H_ + 3, d)
+        rect(p, -w / 2, y, w / 2, y + h, z * (4.4 + 1.9 * d), 1, 1, 1 + L_, 1 + H_, d)
     for _, s, c in sorted(faces.get(p, []), key=lambda q: q[0]):
         if isinstance(c[0], str): X, Y = PLACE[c[0]]; tris.append((p, [(*v, *T_(X + a * 32, Y + b * 32)) for v, (a, b) in zip(s, c[1])]))
         else: i = idx[c]; tris.append((p, [(*v, *T_(i % 16 * 4 + 2, BAS + i // 16 * 4 + 2)) for v in s]))
@@ -139,7 +143,7 @@ def pose(n, t):
     if n == "elior": return autour(4.1, -.2, .09 * s(1, .4), .07 * s(2, .3))
     if n == "feu": return autour(0, 1.6, .22 * s(3) + .10 * s(5, .2), .10 * s(4) + .05 * s(7, .1))
     if n == "souvenir": return autour(0, -1.2, .38 * s(1, .1), .45 * s(1, .5))
-    if n == "titre": return autour(0, 3.6, .055 * s(1, .25), .10 * s(1, .7))
+    if n in ("titre", "titre_dos"): return autour(0, 3.6 if n == "titre" else -5.5, .055 * s(1, .25), .10 * s(1, .7))
     return 0., 0., 0., 0.
 
 
@@ -223,6 +227,10 @@ def cgfx():
         W(q + 0x18, k); e[q + 0x25] = k; assert G(q + 0x28) == 0              # sa forme, son rang ; +0x28 reste à zéro (sinon : plantage du menu HOME)
     q = mots(*[0] * len(noms)); W(0x1A0, len(noms)); P(0x1A4, q)
     for k in range(len(noms)): P(q + 4 * k, mail[k])
+    # la matière : profondeur lue et écrite, pixels transparents ignorés. Les deux empreintes changent aussi :
+    # le menu saute les réglages dont l'empreinte est la même que celle du logiciel affiché juste avant.
+    M = 0x8B8; assert G(M + 0x118) == 1 and G(M + 0x11C) == 0x41 and G(M + 0x110) == 2 and G(M + 0x458) == 0x10 and G(M + 0x45C) == 0xF0104 and G(M + 0x2CC) == 0x640102F8 and G(M + 0x2D0) == 0xCDF201A2
+    W(M + 0x118, 3); W(M + 0x458, 1 | 6 << 4 | 24 << 8); W(M + 0x2CC, 0x5A1E0D31); W(M + 0x2D0, 0x5A1E0D32)
     # une forme par morceau : ses sommets, un seul groupe de triangles, un seul os
     som, ind = {n: [] for n in noms}, {n: [] for n in noms}; deja = {n: {} for n in noms}
     for n, tri in tris:
@@ -262,7 +270,7 @@ def cgfx():
 
 
 def apercu():
-    """Relit banniere.cgfx comme le ferait la console : morceaux, os, courbes et image, puis dessine 6 instants."""
+    """Relit banniere.cgfx comme le ferait la console : morceaux, os, courbes et image, puis dessine un tour complet."""
     e = open(B + "banniere.cgfx", "rb").read(); g = lambda q: struct.unpack_from("<I", e, q)[0]; rel = lambda q: q + struct.unpack_from("<i", e, q)[0] if g(q) else 0          # noqa: E731
     mot = lambda q: e[q:e.index(0, q)].decode()          # noqa: E731
     def liste(q): assert e[q:q + 4] == b"DICT"; return {mot(rel(q + 28 + 16 * k + 8)): rel(q + 28 + 16 * k + 12) for k in range(g(q + 8))}
@@ -278,22 +286,25 @@ def apercu():
     def courbe(q, t):
         n = g(q + 36); K_ = np.frombuffer(e, "<f4", n * 4, q + 44).reshape(-1, 4); k = min(n - 2, max(0, int(np.searchsorted(K_[:, 0], t, "right")) - 1)); a, b = K_[k], K_[k + 1]; h = b[0] - a[0]; u = (t - a[0]) / h
         return (2 * u ** 3 - 3 * u * u + 1) * a[1] + (u ** 3 - 2 * u * u + u) * h * a[3] + (3 * u * u - 2 * u ** 3) * b[1] + (u ** 3 - u * u) * h * b[2]
-    vues = []; H, W = 240, 400
-    for j in range(6):
-        t = duree * j / 6; im = np.full((H, W, 3), (.90, .91, .94)); De = 60.; f = H / 24.4 * De
+    def dessine(t, tour, H=240, W=400):
+        im = np.full((H, W, 3), (.90, .91, .94)); zb = np.full((H, W), -1e9); De = 60.; f = H / 24.4 * De; C, Z = math.cos(tour), math.sin(tour)
         for n, tr_, S in lots:
-            ry, x, y, z = (courbe(rel(mv[n] + 4 * k), t) for k in (9, 12, 13, 14)); c, s = math.cos(ry), math.sin(ry); P = S[:, :3]; Q = np.stack([P[:, 0] * c + P[:, 2] * s + x, P[:, 1] + y, -P[:, 0] * s + P[:, 2] * c + z], 1); w = f / (De - Q[:, 2]); X, Y = Q[:, 0] * w + W / 2, H / 2 - (Q[:, 1] + 1) * w
+            ry, x, y, z = (courbe(rel(mv[n] + 4 * k), t) for k in (9, 12, 13, 14)); c, s = math.cos(ry), math.sin(ry); P = S[:, :3]; Q = np.stack([P[:, 0] * c + P[:, 2] * s + x, P[:, 1] + y, -P[:, 0] * s + P[:, 2] * c + z], 1)
+            Q = np.stack([Q[:, 0] * C + Q[:, 2] * Z, Q[:, 1], -Q[:, 0] * Z + Q[:, 2] * C], 1); w = f / (De - Q[:, 2]); X, Y = Q[:, 0] * w + W / 2, H / 2 - (Q[:, 1] + 1) * w
             for a in tr_:
                 (x0, x1, x2), (y0, y1, y2) = X[a], Y[a]; d = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0)
-                if abs(d) < 1e-6: continue
+                if d > -1e-6: continue                                                    # face arrière
                 a0, b0, a1, b1 = max(0, int(min(x0, x1, x2))), max(0, int(min(y0, y1, y2))), min(W, int(max(x0, x1, x2)) + 2), min(H, int(max(y0, y1, y2)) + 2)
                 if a1 <= a0 or b1 <= b0: continue
-                yy, xx = np.mgrid[b0:b1, a0:a1] + .5; s_ = ((xx - x0) * (y2 - y0) - (x2 - x0) * (yy - y0)) / d; r_ = ((x1 - x0) * (yy - y0) - (xx - x0) * (y1 - y0)) / d; ok = (s_ >= -1e-6) & (r_ >= -1e-6) & (s_ + r_ <= 1.000001)
-                U = S[a, 3:]; u = U[0, 0] * (1 - s_ - r_) + U[1, 0] * s_ + U[2, 0] * r_; v = U[0, 1] * (1 - s_ - r_) + U[1, 1] * s_ + U[2, 1] * r_; q = A[np.clip(((1 - v) * 256).astype(int), 0, 255), np.clip((u * 256).astype(int), 0, 255)]; al = (q[..., 3] * ok)[..., None]
+                yy, xx = np.mgrid[b0:b1, a0:a1] + .5; s_ = ((xx - x0) * (y2 - y0) - (x2 - x0) * (yy - y0)) / d; r_ = ((x1 - x0) * (yy - y0) - (xx - x0) * (y1 - y0)) / d; o_ = 1 - s_ - r_; zz = o_ * w[a[0]] + s_ * w[a[1]] + r_ * w[a[2]]
+                U = S[a, 3:]; u = U[0, 0] * o_ + U[1, 0] * s_ + U[2, 0] * r_; v = U[0, 1] * o_ + U[1, 1] * s_ + U[2, 1] * r_; q = A[np.clip(((1 - v) * 256).astype(int), 0, 255), np.clip((u * 256).astype(int), 0, 255)]
+                ok = (s_ >= -1e-6) & (r_ >= -1e-6) & (o_ >= -1e-6) & (q[..., 3] > 24 / 255) & (zz > zb[b0:b1, a0:a1]); zb[b0:b1, a0:a1][ok] = zz[ok]; al = (q[..., 3] * ok)[..., None]
                 im[b0:b1, a0:a1] = im[b0:b1, a0:a1] * (1 - al) + q[..., :3] * al
-        vues.append(Image.fromarray((np.clip(im, 0, 1) * 255).astype(np.uint8)))
-    o = Image.new("RGB", (W * 3 + 8, H * 2 + 4))
-    for j, v in enumerate(vues): o.paste(v, (j % 3 * (W + 4), j // 3 * (H + 4)))
+        return Image.fromarray((np.clip(im, 0, 1) * 255).astype(np.uint8))
+    if "tour" in sys.argv:
+        os.makedirs(B + "tour", exist_ok=True); [dessine(duree * j / 48, 2 * math.pi * j / 48).resize((800, 480), Image.NEAREST).save(B + f"tour/{j:02}.png") for j in range(48)]
+    vues = [dessine(duree * j / 8, 2 * math.pi * j / 8) for j in range(8)]; o = Image.new("RGB", (404 * 4, 244 * 2))
+    for j, v in enumerate(vues): o.paste(v, (j % 4 * 404, j // 4 * 244))
     o.save(B + "apercu_banniere.png"); atlas.save(B + "atlas_banniere.png")
 
 
