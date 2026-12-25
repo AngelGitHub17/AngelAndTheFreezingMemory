@@ -817,7 +817,7 @@ static void haut2D(void){
 static bool perf;static float ips=60;
 static void bas2D(void){
 	C2D_TargetClear(tB,CO(16,6,12,255));C2D_SceneBegin(tB);
-	if(etat==TITRE){static const char*T[][2]={{"Pad circulaire","Bouger"},{"L / R","Tourner la caméra"},{"B","Attaquer (3 coups)"},{"Y","Pistolet / Téléport / Fusil"},{"X","Cristal / Bouclier / Fiole"},{"A","Agir / Esquiver"},{"Croix G / D","Changer de personnage"},{"Croix haut","Tenue (Elior) / Fiole (Ghost)"},{"SELECT","Voir les personnages"}};
+	if(etat==TITRE){static const char*T[][2]={{"Pad circulaire","Bouger"},{"L / R","Tourner la caméra"},{"B","Attaquer (3 coups)"},{"Y","Pistolet / Téléport / Fusil"},{"X","Cristal / Bouclier / Fiole"},{"A","Agir / Esquiver"},{"Croix G / D","Changer de personnage"},{"Croix haut","Tenue / Choix de fiole"},{"SELECT","Voir les personnages"}};
 		txt(160,5,1.0f,CO(240,80,96,255),C_,0,"Commandes");for(int i=0;i<9;i++){float y=30+i*18;R_(10,y,300,18,i&1?CO(30,12,20,255):CO(24,9,16,255));txt(18,y,.72f,CO(255,214,150,255),G_,0,"%s",T[i][0]);txt(302,y,.72f,CO(240,230,236,255),D_,0,"%s",T[i][1]);}
 		if(!sonOK)txt(160,221,.5f,CO(255,190,90,255),C_,0,"Pas de son : Rosalina, Miscellaneous options, Dump DSP firmware");
 		cadre(10,196,svOK?148:300,24,CO(120,20,38,255),CO(214,40,58,255));if(svOK){txt(84,199,.8f,CO(255,240,244,255),C_,0,"Continuer  %d h %02d",(int)sv.t/3600,(int)sv.t/60%60);cadre(162,196,148,24,CO(42,16,26,255),CO(214,40,58,255));txt(236,199,.8f,CO(255,240,244,255),C_,0,"Nouvelle partie");}else txt(160,199,.8f,CO(255,240,244,255),C_,0,"Nouvelle partie");return;}
