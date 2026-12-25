@@ -89,8 +89,8 @@ def neige(t):
 ile = []
 for i in range(24):                                                                       # une île de neige, plus sombre dessous
     a, b = i * math.pi / 12, (i + 1) * math.pi / 12; p = lambda q, k, y, e=0: (12.4 * k * math.sin(q) * (1 + .03 * math.sin(q * 5)), y, 6.0 * k * math.cos(q) * (1 + .04 * math.sin(q * 7)))          # noqa: E731
-    ile += [((0, BUTTE, 0), p(a, .6, BUTTE * .802), p(b, .6, BUTTE * .802)), (p(a, .6, BUTTE * .802), p(a, 1, 0), p(b, 1, 0)), (p(a, .6, BUTTE * .802), p(b, 1, 0), p(b, .6, BUTTE * .802)), (p(a, 1, 0), p(a, .93, -.9), p(b, .93, -.9)), (p(a, 1, 0), p(b, .93, -.9), p(b, 1, 0)),
-            (p(a, .93, -.9), p(a, .55, -2.3), p(b, .55, -2.3)), (p(a, .93, -.9), p(b, .55, -2.3), p(b, .93, -.9)), (p(a, .55, -2.3), (0, -2.6, 0), p(b, .55, -2.3))]
+    ile += [((0, BUTTE, 0), p(a, .6, BUTTE * .802), p(b, .6, BUTTE * .802)), (p(a, .6, BUTTE * .802), p(a, 1, 0), p(b, 1, 0)), (p(a, .6, BUTTE * .802), p(b, 1, 0), p(b, .6, BUTTE * .802)), (p(a, 1, 0), p(a, .93, -.7), p(b, .93, -.7)), (p(a, 1, 0), p(b, .93, -.7), p(b, 1, 0)),
+            (p(a, .93, -.7), p(a, .55, -1.5), p(b, .55, -1.5)), (p(a, .93, -.7), p(b, .55, -1.5), p(b, .93, -.7)), (p(a, .55, -1.5), (0, -1.6, 0), p(b, .55, -1.5))]
 ajoute("decor", forme(ile, neige), tr(0, SOL - BUTTE, -.6), FEU)
 for x, z, k, ph in ((-10., -1.8, 1.15, .3), (10.1, -1.6, 1.2, 1.1), (-7.3, -4.2, 1.5, 2.), (7.4, -4.3, 1.45, .8), (0, -5.2, 1.3, .1)): sapin(x, z, k, ph)
 BASE = lambda x, z, a, k=1.: tr(x, y_sol(x, z) + .02, z) @ rot("y", a) @ ech(K * k)          # noqa: E731
@@ -101,8 +101,7 @@ for a, k in ((.3, 1.), (2.2, .78)): ajoute("feu", "flamme", tr(0, SOL + .1, 1.9 
 ajoute("souvenir", "memoire", tr(0, SOL + 6.9, -1.2) @ rot("y", .4) @ ech(2.1), plein=True)
 
 # --- l'image : le titre du jeu, les visages, la palette, un flocon et une lueur
-atlas = Image.new("RGBA", (256, 256)); titre = Image.open(R + "/gfx/logo.png").convert("RGBA"); titre = titre.crop(titre.getbbox()); L_, H_ = 254, round(254 * titre.height / titre.width); titre = titre.resize((L_, H_), Image.LANCZOS)
-sombre = np.array(titre); sombre[..., :3] = (np.array([54, 8, 20]) * .8 + sombre[..., :3] * .12).astype(np.uint8); atlas.paste(titre, (1, 1)); atlas.paste(Image.fromarray(sombre), (1, H_ + 3)); BAS = 2 * H_ + 6; assert BAS + 66 <= 256, "atlas plein"
+atlas = Image.new("RGBA", (256, 256)); titre = Image.open(R + "/gfx/titre_banniere.png").convert("RGBA"); L_, H_ = titre.size; atlas.paste(titre, (1, 1)); BAS = H_ + 4; assert BAS + 66 <= 256, "atlas plein"
 PLACE = {}
 for i, (n_, (X, Y)) in enumerate(VISAGES.items()): atlas.paste(Image.open(R + "/gfx/atlas.png").convert("RGBA").crop((X, Y, X + 32, Y + 32)), (70 + i * 34, BAS)); PLACE[n_] = (70 + i * 34, BAS)
 yy, xx = np.mgrid[:32, :32]; f_ = np.clip(1 - np.hypot(xx - 15.5, yy - 15.5) / 15.5, 0, 1)
@@ -124,11 +123,9 @@ def flocons(piece, n, z0, z1, periode, t0, t1, graine):
 for p in PIECES:
     if p == "lueur": [rect(p, -5, SOL - 2.2, 5, SOL + 6.2, .3, 140, BAS, 172, BAS + 32, d) for d in (False, True)]
     if p == "neige_loin": flocons(p, 20, -8, -3, 8, .10, .16, 1)
-    if p == "neige_pres": flocons(p, 11, 3, 6, 12, .14, .24, 2)
-    if p == "titre":                                                                      # plus loin devant que le bord de l'île, même quand elle est de profil
-        w = 19.8; h = w * H_ / L_; y = -9.75
-        for k in range(7): rect(p, -w / 2, y, w / 2, y + h, 10.3 + 1.1 * k / 7, 1, H_ + 3, 1 + L_, 2 * H_ + 3)
-        rect(p, -w / 2, y, w / 2, y + h, 11.5, 1, 1, 1 + L_, 1 + H_)
+    if p == "neige_pres": flocons(p, 7, 3, 6, 12, .10, .17, 2)
+    if p == "titre":                                                                      # taille réelle : 1 pixel de l'image = 1 pixel de l'écran ; au niveau de l'écran, donc net même avec le relief
+        u = 24.4 / 240 * (60 - .5) / 60; w, h = L_ * u, H_ * u; rect(p, -w / 2, -11.5, w / 2, -11.5 + h, .5, 1, 1, 1 + L_, 1 + H_)
     for _, s, c in sorted(faces.get(p, []), key=lambda q: q[0]):
         if isinstance(c[0], str): X, Y = PLACE[c[0]]; tris.append((p, [(*v, *T_(X + a * 32, Y + b * 32)) for v, (a, b) in zip(s, c[1])]))
         else: i = idx[c]; tris.append((p, [(*v, *T_(i % 16 * 4 + 2, BAS + i // 16 * 4 + 2)) for v in s]))

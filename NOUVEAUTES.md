@@ -2,6 +2,9 @@
 
 Une partie « ## X.Y » par version : elle devient le texte de la release.
 
+## 0.16
+- Le titre de la bannière animée est redessiné : lettres plus grandes et plus épaisses, lisibles sur la console.
+
 ## 0.15
 - La bannière animée du menu HOME est de retour, sans le plantage de la 0.13 : Angel et Elior autour du feu, sous la neige.
 - La scène est complète, même vue de dos, et le titre reste toujours devant.
