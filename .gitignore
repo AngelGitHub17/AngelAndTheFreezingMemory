@@ -7,3 +7,5 @@ romfs/*.bcfnt
 romfs/*.shbin
 __pycache__/
 .DS_Store
+# Inventaire du jeu complet : joint à chaque release, récupéré par outils/publier.py
+base-*.json

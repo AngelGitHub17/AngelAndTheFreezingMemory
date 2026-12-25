@@ -48,15 +48,17 @@ cia/faire_cia.sh base   # le jeu complet, ou « maj » pour une mise à jour (ma
 
 ### Publier une version
 
-Le jeu suit les mises à jour natives de la 3DS, distribuées par NounoursStore
-([mode d'emploi et outils](https://nounourscorp.fr/store3ds/outils-maj-3ds.zip)).
+GitHub s'en charge (`.github/workflows/publier.yml`) :
 
-1. Changer `VERSION` dans le `Makefile` (par exemple `0.13`), puis `make`.
-2. `cia/faire_cia.sh maj` : crée `AngelAndTheFreezingMemory-0.13-maj.cia`, avec seulement ce qui a changé depuis le dernier jeu complet.
-   Si elle dépasse la moitié du jeu, faire plutôt `cia/faire_cia.sh base`.
-3. Créer la release `v0.13` et y joindre le fichier **sans changer son nom**. La boutique la trouve toute seule.
+1. Changer `VERSION` dans le `Makefile` (par exemple `0.13`).
+2. Ajouter la partie `## 0.13` dans `NOUVEAUTES.md` : c'est le texte de la release.
+3. Envoyer sur `main`. La release `v0.13` se crée avec ses fichiers, et NounoursStore la trouve toute seule.
 
-- Garder tous les `base-*.json` dans le dépôt, et ne jamais changer `UniqueId` dans `cia/jeu.rsf`.
+- Sans changement de `VERSION`, GitHub vérifie seulement que le jeu se compile.
+- Les joueurs reçoivent une petite mise à jour (`-maj.cia`). Si elle dépasse la moitié du jeu, le jeu complet est publié à la place.
+- Un envoi a échoué ? *Actions > Publier le jeu > Run workflow* le relance.
+- Ne jamais supprimer le `base-X.Y.json` joint à une release : il sert à calculer les mises à jour suivantes.
+- Ne jamais changer `UniqueId` dans `cia/jeu.rsf`.
 - Dans le code, ouvrir les données avec `majOuvrir` ou `majChemin` (`source/maj.h`), jamais avec `romfs:/`.
 
 ### Le dépôt
