@@ -6,7 +6,7 @@
 Tikhaïa (« la silencieuse ») s'est vidé en une nuit. Les tables sont encore mises, mais la cloche de l'église
 sonne toute seule et attire les soldats.
 
-## Ce qui est jouable (0.8)
+## Ce qui est jouable (0.9)
 1. Angel et Elior entrent dans le village. Une seule fenêtre est éclairée.
 2. **Vera**, vieille habitante cachée chez elle, refuse d'ouvrir tant que les cloches sonnent.
 3. **Énigme des cloches** : l'église joue un air (son + lumière), on le répète sur quatre petites cloches ;
@@ -26,7 +26,8 @@ sonne toute seule et attire les soldats.
 9. **La nuit de l'explosion** : second souvenir. On avait **menti** à Angel sur le but de son rapport (décidé par
    DidiKaria). Il sonne la cloche pour prévenir les habitants, puis tente d'ouvrir la porte nord. Une **explosion qui
    aurait dû le tuer** le laisse **amnésique d'une partie de sa vie** (décidé par DidiKaria). C'est pour cela que
-   l'armée le croyait mort. La cloche, la porte et le camion de munitions sont des propositions.
+   l'armée le croyait mort. Celui qui a menti est le **commandant Morozov** ;
+   il fait tirer sur le camion de munitions. La cloche, la porte et le camion sont des propositions.
 10. Dernier combat sur la route du fleuve.
 
 ## Les conséquences du choix (principe validé, détails en PROPOSITION)
@@ -48,6 +49,4 @@ Aucun des deux choix n'est « le mauvais ».
 - La maison du maire : la première page du document, arrachée.
 
 ## À décider par DidiKaria
-- Jusqu'où vont les conséquences du choix : une scène, un combat, la fin du jeu ?
-- Qui a menti à Angel ? Un officier que l'on retrouvera à la base ?
 - Que sont devenus les habitants que la cloche a réveillés ?

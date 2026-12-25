@@ -102,10 +102,11 @@ Angel|3|Je ne sais pas. Mais sans lui, je ne serai jamais libre.
 [rapport]
 |0|Une caisse de l'armée, abandonnée dans la neige. Dedans, un dossier sur Tikhaïa.
 |0|« Un puits, une église, une tour de guet. Une seule sortie, au nord. Les habitants ne se doutent de rien. »
+|0|« Pour le commandant Morozov. »
 Elior|2|Celui qui a écrit ça leur a livré tout le village.
 Angel|2|...C'est mon écriture.
 [embuscade]
-|0|« C'est lui ! L'éclaireur ! On le disait mort ! »
+|0|« C'est lui ! L'éclaireur ! Il est vivant ! Prévenez le commandant ! »
 Elior|1|On en parle après. Derrière nous !
 [choix]
 Elior|0|Ils t'ont reconnu, Angel. Qu'est-ce qui s'est passé ici ?
@@ -121,15 +122,18 @@ Angel|2|Cette porte... Elle était en feu.
 |0|Le sang bat dans ses tempes. L'odeur de la fumée revient.
 [nuit]
 |0|Tikhaïa, la nuit où tout s'est arrêté.
-|0|« Beau travail, l'éclaireur. Grâce à toi, on vide le village avant l'aube. »
-Angel|1|Vous m'aviez juré que c'était pour les protéger !
+Morozov|0|Beau travail, l'éclaireur. Grâce à toi, le village sera vide avant l'aube.
+Angel|1|Commandant Morozov... Vous m'aviez juré que c'était pour les protéger !
+Morozov|3|Je les protège. D'eux-mêmes. Ils cachent quelque chose, et je le trouverai.
+Morozov|1|Retenez-le. Il n'a plus d'utilité.
 Angel|1|La cloche. Si je la sonne, ils auront une chance de fuir.
 [nuit_cloche]
 |0|Le bourdon réveille la vallée. Des portes s'ouvrent, des gens courent vers le nord.
 Angel|1|La porte est fermée. Ils sont pris au piège. Vite !
 [nuit_porte]
 Angel|1|Allez... Ouvre-toi !
-|0|Derrière lui, un camion de munitions prend feu.
+Morozov|0|Quel gâchis. Tirez sur le camion.
+Angel|2|Non !
 [reveil_dit]
 Elior|2|Angel ! Reste avec moi. Tu as crié.
 Angel|2|On m'a menti, Elior. J'ai voulu les prévenir. Et puis tout a explosé.
@@ -145,9 +149,12 @@ Angel|2|...Plus tard.
 |0|Des pas lourds sur la route du fleuve.
 Elior|1|Une patrouille. Et un gros, devant.
 [fin_dit]
+|0|Une radio grésille sur le soldat : « Ici Morozov. L'éclaireur... vivant ? Ramenez-le à la base. »
+Elior|0|Il sait. Tant mieux. On allait justement chez lui.
 Elior|0|Tu vois ? À deux, ça passe.
 Angel|3|...Merci.
 [fin_tait]
-Elior|0|Tu te bats comme si tu voulais avoir mal.
+|0|Une radio grésille sur le soldat : « Ici Morozov. L'éclaireur... vivant ? Ramenez-le à la base. »
+Elior|1|L'éclaireur. C'est toi, l'éclaireur.
 Angel|0|Avançons.
 

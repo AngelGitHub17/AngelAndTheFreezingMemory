@@ -25,7 +25,7 @@ el=next(dict(q) for q in P.PG.PERSOS if q["nom"]=="Elior")
 ho=dict(el,veste_ouverte=(28,92,130),haut=(34,142,104))
 def calot(t):
     t.forme([(36,19),(38,8),(64,8),(67,19),(52,22)],(24,74,104),ep=1.0); t.forme([(36,19),(36.6,15.5),(66.2,15.5),(67,19),(52,22)],(40,150,108),ep=.8); t.ellipse(52,14,2.2,2.6,(232,180,70),ep=.7)
-im=Image.new("RGBA",(1024,64))
+im=Image.new("RGBA",(1024,128))                       # 2 rangées de 16 cases
 for i,(e,b) in enumerate((("neutre",0),("colere",0),("inquiet",0),("neutre",2))):
     x=P.portrait(p,e,0,b); x=x[0] if isinstance(x,tuple) else x
     if i==0: print(x.size,x.mode); x.convert("RGB").resize((512,512)).save("/tmp/p.png")
@@ -43,5 +43,15 @@ def fichu(t):                                             # Vera (PROPOSITION) :
 P.yeux=Y0
 for i,(e,b) in enumerate((("neutre",0),("colere",0),("inquiet",0),("neutre",2))):
     x=P.portrait(an,e,0,b,avant_fn=fichu); im.paste(x.convert("RGBA").resize((64,64),Image.LANCZOS),((12+i)*64,0))
-im.resize((2048,128)).convert("RGB").save("/tmp/p.png")
+mo=next(dict(q) for q in P.PG.PERSOS if q["nom"]=="Homme")
+mo.update(peau=(240,210,190),peau_ombre=(214,176,156),cheveux=(136,138,150),reflet=(190,194,208),yeux=(150,196,226),haut=(30,28,36),chemise=(30,28,36),manteau=(38,34,44),manteau_bord=(172,30,42),pantalon=(30,28,36),boutons=(226,180,80),sourire=False)
+def casquette(t):                                         # commandant Morozov (PROPOSITION)
+    t.forme(P.lisse([(22,22),(28,9),(50,4),(72,9),(78,22),(68,27),(50,25),(32,27)],6),(38,34,44),ep=1.1)
+    t.forme([(28,22),(50,19.5),(72,22),(73,29),(50,27),(27,29)],(164,26,38),ep=.9); t.forme(P.lisse([(27,28.5),(50,26.5),(73,28.5),(66,34),(50,33),(34,34)],6),(20,18,24),ep=1.0)
+    
+    for s in(-1,1): t.forme([(50+s*7,88),(50+s*22,84),(50+s*24,100),(50+s*4,100)],(164,26,38),ep=.9)
+    t.ellipse(50,18,3.2,3.4,(226,180,80),ep=.8); t.trait([(37,38),(35,46),(36.5,55)],(176,92,84),1.3)          # cicatrice
+for i,(e,b) in enumerate((("neutre",0),("colere",0),("inquiet",0),("neutre",2))):
+    x=P.portrait(mo,e,0,b,avant_fn=casquette); im.paste(x.convert("RGBA").resize((64,64),Image.LANCZOS),(i*64,64))
+im.resize((2048,256)).convert("RGB").save("/tmp/p.png")
 im.save(R+"/gfx/portraits.png")
