@@ -79,10 +79,10 @@ def sapin(x, z, k, ph):
         y, r = .8 + j * 1.25, 1.75 - j * .38; ajoute("decor", forme(cone(y, y + 1.9, r, 0, 9, ph + j), (.17, .30, .30)), m, FEU); ajoute("decor", forme(cone(y + .62, y + 1.98, r * .80, 0, 9, ph + j), (.90, .93, 1.05 / 1.05)), m, FEU)
 
 # --- la scène : environ 26 unités de large, sur une butte de neige que l'on voit de tous les côtés
-SOL = -1.0; K = 4.6; FEU = np.array([0, SOL + 1.6, 1.6]); BUTTE = 1.4
+SOL = -1.0; K = 4.6; FACE = {"titre"}; FEU = np.array([0, SOL + 1.6, 1.6]); BUTTE = 1.4
 def y_sol(x, z):
     d = math.hypot(x / 12.4, (z + .6) / 6.0); return SOL - (BUTTE * d * d * .55 if d < .6 else BUTTE * (.198 + (d - .6) / .4 * .802))
-PIECES = ["decor", "souvenir", "elior", "angel", "feu", "neige_loin", "neige_pres", "titre", "titre_dos", "lueur"]          # la lueur, transparente, en dernier
+PIECES = ["decor", "souvenir", "elior", "angel", "feu", "neige_loin", "neige_pres", "titre", "lueur"]          # la lueur, transparente, en dernier
 r = random.Random(4)
 def neige(t):
     return (.93, .94, 1.) if t[0][1] + t[1][1] + t[2][1] > -.4 else (.56, .56, .78)
@@ -125,10 +125,10 @@ for p in PIECES:
     if p == "lueur": [rect(p, -5, SOL - 2.2, 5, SOL + 6.2, .3, 140, BAS, 172, BAS + 32, d) for d in (False, True)]
     if p == "neige_loin": flocons(p, 20, -8, -3, 8, .10, .16, 1)
     if p == "neige_pres": flocons(p, 11, 3, 6, 12, .14, .24, 2)
-    if p in ("titre", "titre_dos"):                                                       # un titre devant, un autre derrière
-        w = 22.6; h = w * H_ / L_; y = -10.4; d = p == "titre_dos"; z = -1 if d else 1
-        for k in range(7): rect(p, -w / 2, y, w / 2, y + h, z * (3.0 + 1.3 * k / 7 + 1.9 * d), 1, H_ + 3, 1 + L_, 2 * H_ + 3, d)
-        rect(p, -w / 2, y, w / 2, y + h, z * (4.4 + 1.9 * d), 1, 1, 1 + L_, 1 + H_, d)
+    if p == "titre":                                                                      # plus loin devant que le bord de l'île, même quand elle est de profil
+        w = 19.8; h = w * H_ / L_; y = -9.75
+        for k in range(7): rect(p, -w / 2, y, w / 2, y + h, 10.3 + 1.1 * k / 7, 1, H_ + 3, 1 + L_, 2 * H_ + 3)
+        rect(p, -w / 2, y, w / 2, y + h, 11.5, 1, 1, 1 + L_, 1 + H_)
     for _, s, c in sorted(faces.get(p, []), key=lambda q: q[0]):
         if isinstance(c[0], str): X, Y = PLACE[c[0]]; tris.append((p, [(*v, *T_(X + a * 32, Y + b * 32)) for v, (a, b) in zip(s, c[1])]))
         else: i = idx[c]; tris.append((p, [(*v, *T_(i % 16 * 4 + 2, BAS + i // 16 * 4 + 2)) for v in s]))
@@ -143,7 +143,6 @@ def pose(n, t):
     if n == "elior": return autour(4.1, -.2, .09 * s(1, .4), .07 * s(2, .3))
     if n == "feu": return autour(0, 1.6, .22 * s(3) + .10 * s(5, .2), .10 * s(4) + .05 * s(7, .1))
     if n == "souvenir": return autour(0, -1.2, .38 * s(1, .1), .45 * s(1, .5))
-    if n in ("titre", "titre_dos"): return autour(0, 3.6 if n == "titre" else -5.5, .055 * s(1, .25), .10 * s(1, .7))
     return 0., 0., 0., 0.
 
 
@@ -207,8 +206,8 @@ def cgfx():
     for k, q in enumerate(tous):
         P(q, texte(([nom_r] + noms)[k])); W(q + 8, k); W(q + 12, 0 if k else -1)
         if k: P(q + 16, racine)
-        if k:                                                                             # os neutre : pas d'orientation forcée vers la caméra (celle de la bannière plate), et tout est recalculé à chaque image
-            W(q + 4, 64 | 128 | 256); struct.pack_into("<9f", e, q + 32, 1, 1, 1, 0, 0, 0, 0, 0, 0); W(q + 0xD4, 0)
+        if k:                                                                             # os neutre, tout est recalculé à chaque image
+            W(q + 4, 64 | 128 | 256); struct.pack_into("<9f", e, q + 32, 1, 1, 1, 0, 0, 0, 0, 0, 0); W(q + 0xD4, 5 if noms[k - 1] in FACE else 0)          # 5 : toujours face à la caméra, comme la bannière plate
             for m in range(3): struct.pack_into("<12f", e, q + 0x44 + 48 * m, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0)
         if k > 1: P(q + 24, tous[k - 1])
         if 0 < k < len(tous) - 1: P(q + 28, tous[k + 1])
@@ -251,6 +250,7 @@ def cgfx():
     # l'animation
     el = []
     for n in noms:
+        if n in FACE: continue
         q = mots(0, 0, 0, 0, 5, 1., 1., 1., 0., 0, 0., 0, 0, 0, 0); P(q + 4, texte(n)); P(q + 8, texte("")); P(q + 12, texte("")); W(q, sum(1 << b for b in (6, 7, 8, 9, 11))); K = 16
         for place_, c_ in ((9, 0), (12, 1), (13, 2), (14, 3)):                  # rotation Y, puis translation
             v = [pose(n, k / K)[c_] for k in range(K + 1)]; dt = 1e-4; w = [(pose(n, k / K + dt)[c_] - pose(n, k / K - dt)[c_]) / (2 * dt * IMAGES) for k in range(K + 1)]
@@ -274,7 +274,7 @@ def apercu():
     e = open(B + "banniere.cgfx", "rb").read(); g = lambda q: struct.unpack_from("<I", e, q)[0]; rel = lambda q: q + struct.unpack_from("<i", e, q)[0] if g(q) else 0          # noqa: E731
     mot = lambda q: e[q:e.index(0, q)].decode()          # noqa: E731
     def liste(q): assert e[q:q + 4] == b"DICT"; return {mot(rel(q + 28 + 16 * k + 8)): rel(q + 28 + 16 * k + 12) for k in range(g(q + 8))}
-    px = rel(0x1054); A = np.zeros((256, 256, 4)); os_ = sorted(((g(a + 8), n) for n, a in liste(rel(0xEF0)).items())); lots = []
+    px = rel(0x1054); A = np.zeros((256, 256, 4)); os_ = sorted(((g(a + 8), n) for n, a in liste(rel(0xEF0)).items())); fixe = {n: g(a + 0xD4) == 5 for n, a in liste(rel(0xEF0)).items()}; lots = []
     for m in range(g(0x1A0)):
         me = rel(rel(0x1A4) + 4 * m); f = rel(rel(0x1B4) + 4 * g(me + 0x18)); a = rel(rel(f + 0x30)); d = rel(rel(rel(rel(a + 16)) + 4)); fx = rel(rel(f + 0x3C))
         S = np.frombuffer(e, "<f4", g(fx + 0x14) // 4, rel(fx + 0x18)).reshape(-1, 5); lots.append((os_[g(rel(a + 4))][1], np.frombuffer(e, "<u2", g(d + 8) // 2, rel(d + 12)).reshape(-1, 3), S))
@@ -287,9 +287,9 @@ def apercu():
         n = g(q + 36); K_ = np.frombuffer(e, "<f4", n * 4, q + 44).reshape(-1, 4); k = min(n - 2, max(0, int(np.searchsorted(K_[:, 0], t, "right")) - 1)); a, b = K_[k], K_[k + 1]; h = b[0] - a[0]; u = (t - a[0]) / h
         return (2 * u ** 3 - 3 * u * u + 1) * a[1] + (u ** 3 - 2 * u * u + u) * h * a[3] + (3 * u * u - 2 * u ** 3) * b[1] + (u ** 3 - u * u) * h * b[2]
     def dessine(t, tour, H=240, W=400):
-        im = np.full((H, W, 3), (.90, .91, .94)); zb = np.full((H, W), -1e9); De = 60.; f = H / 24.4 * De; C, Z = math.cos(tour), math.sin(tour)
+        im = np.full((H, W, 3), (.90, .91, .94)); zb = np.full((H, W), -1e9); De = 60.; f = H / 24.4 * De
         for n, tr_, S in lots:
-            ry, x, y, z = (courbe(rel(mv[n] + 4 * k), t) for k in (9, 12, 13, 14)); c, s = math.cos(ry), math.sin(ry); P = S[:, :3]; Q = np.stack([P[:, 0] * c + P[:, 2] * s + x, P[:, 1] + y, -P[:, 0] * s + P[:, 2] * c + z], 1)
+            ry, x, y, z = (courbe(rel(mv[n] + 4 * k), t) if n in mv else 0. for k in (9, 12, 13, 14)); C, Z = (1., 0.) if fixe[n] else (math.cos(tour), math.sin(tour)); c, s = math.cos(ry), math.sin(ry); P = S[:, :3]; Q = np.stack([P[:, 0] * c + P[:, 2] * s + x, P[:, 1] + y, -P[:, 0] * s + P[:, 2] * c + z], 1)
             Q = np.stack([Q[:, 0] * C + Q[:, 2] * Z, Q[:, 1], -Q[:, 0] * Z + Q[:, 2] * C], 1); w = f / (De - Q[:, 2]); X, Y = Q[:, 0] * w + W / 2, H / 2 - (Q[:, 1] + 1) * w
             for a in tr_:
                 (x0, x1, x2), (y0, y1, y2) = X[a], Y[a]; d = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0)

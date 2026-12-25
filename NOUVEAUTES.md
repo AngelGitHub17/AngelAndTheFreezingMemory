@@ -2,6 +2,10 @@
 
 Une partie « ## X.Y » par version : elle devient le texte de la release.
 
+## 0.15
+- La bannière animée du menu HOME est de retour, sans le plantage de la 0.13 : Angel et Elior autour du feu, sous la neige.
+- La scène est complète, même vue de dos, et le titre reste toujours devant.
+
 ## 0.14
 - **Correction importante** : la bannière animée de la 0.13 faisait planter le menu HOME. La bannière fixe, qui marchait, est de retour.
 
