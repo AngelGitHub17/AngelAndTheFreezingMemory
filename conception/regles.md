@@ -18,7 +18,7 @@
 - Une explosion qui aurait dû le tuer l'a rendu amnésique d'une partie de sa vie ; l'armée le croyait mort.
 - Le choix de dire la vérité à Elior ou non a des conséquences, et **change la fin** (`fins.md`).
 - L'officier qui a menti à Angel sera le boss de la base (`personnages/morozov.md`).
-- La fiche de Ghost est validée.
+- Les fiches de Ghost et de Morozov sont validées, ainsi que les deux fins.
 - Durée : **au moins 3 à 4 jours de jeu** (voir `duree.md`).
 
 **Continuité avec le jeu DS**

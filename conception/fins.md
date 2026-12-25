@@ -4,7 +4,7 @@
 **Rappel de la présentation :** gagner, c'est quitter la Russie, mais ce n'est pas une victoire complète.
 **Contrainte :** les deux fins doivent mener au jeu DS, où Angel et Elior sont ensemble.
 
-## PROPOSITION
+## Les deux fins (validées par DidiKaria le 25/12/2026)
 | | Vérité dite | Silence gardé |
 |---|---|---|
 | Face à Morozov | Elior savait déjà : il défend Angel | Elior apprend tout de la bouche de Morozov |

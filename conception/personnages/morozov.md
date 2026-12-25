@@ -1,7 +1,6 @@
 # COMMANDANT MOROZOV — FICHE DE PERSONNAGE
 
-> L'idée d'un officier qui a menti à Angel et devient le boss de la base est **validée** par DidiKaria (25/12/2026).
-> Tout le détail ci-dessous est une **PROPOSITION**.
+> **Fiche validée par DidiKaria** (25/12/2026). La partie 6 reste à décider.
 
 ## 1. Identité
 - **Nom :** Viktor Morozov (« moroz » veut dire « gel » en russe)

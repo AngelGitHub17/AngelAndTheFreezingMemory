@@ -1,4 +1,4 @@
-// Angel and the Freezing Memory — démo 0.9 (Nintendo 3DS)
+// Angel and the Freezing Memory — démo 0.10 (Nintendo 3DS)
 // Jeu et univers : DidiKaria. Moteur : citro3d / citro2d.
 #include <3ds.h>
 #include <citro3d.h>
@@ -98,8 +98,8 @@ static C3D_Mtx fils(const C3D_Mtx*p,float x,float y,float z,float rx,float ry,fl
 // ------------------------------------------------------------------ personnages articulés
 typedef struct{float bas,tx,ty,tz,hx,hy,ap[2],ar[2],ae[2],lp[2],lk[2],pg[2];}Pose;   // [0] gauche (+x), [1] droite
 typedef struct{int torse,tete,bras,avant,cuisse,tibia,pan,cote;}Corps;
-static struct{int qui;float a;}GA;static struct{float s,n,min,l;}IP[2];   // galerie ; images/s sans et avec relief
-static int mFusilG,mBoucl;static Corps cMoro,cVera,cElior,cHotel,cGhost,cAngel,cSold,cFus,cLourd;static int mEpee,mPisto,mFusil,mSabre,mMarteau,mCrist,mMem,mBras[3],mFlam,mBatt,mGel,mArc,mOmbre,mPiece,mCiel,mVille,mCloche,mBourdon,mMasse,mEclat,mCoffre;
+static struct{int qui;float a;bool vu;}GA;static struct{float s,n,min,l;}IP[2];   // galerie ; images/s sans et avec relief
+static int mFusilG,mBoucl;static Corps cInc,cMoro,cVera,cElior,cHotel,cGhost,cAngel,cSold,cFus,cLourd;static int mEpee,mPisto,mFusil,mSabre,mMarteau,mCrist,mMem,mBras[3],mFlam,mBatt,mGel,mArc,mOmbre,mPiece,mCiel,mVille,mCloche,mBourdon,mMasse,mEclat,mCoffre;
 static Corps corps(const char*p){char b[20];Corps c;
 #define X(f,n) snprintf(b,20,"%s_" n,p);c.f=M(b)
 	X(torse,"torse");X(tete,"tete");X(bras,"bras");X(avant,"avant");X(cuisse,"cuisse");X(tibia,"tibia");X(pan,"pan");
@@ -610,7 +610,7 @@ static void scene3D(float iod){
 		if(e->flash>0)teinte(1,1,1,.55f,.42f,.42f);else if(e->e==E_VISE&&e->type!=1)teinte(1,1,1,.25f*e->t,0,0);else teinte(1,1,1,0,0,0);
 		const Corps*c=e->type==2?&cLourd:e->type==1?&cFus:&cSold;dessPerso(c,&m,&e->p,.05f*sinf(temps*3+i),e->type==2?4:e->type==1?3:2,false);}
 	bool cach=J1.inv>0&&J1.act!=A_ESQ&&etat==JEU&&((int)(temps*18)&1);
-	if(etat==GALERIE){static const float T[5]={1,.964f,.964f,.933f,1};const Corps*c[5]={&cAngel,&cElior,&cHotel,&cGhost,&cMoro};int q=GA.qui;Pose p=J1.p;int ar=q==0?1:0;if(q==3){ar=6;p.ap[1]=.25f;p.ae[1]=1.05f;p.ar[1]=.18f;}teinte(1,1,1,.02f,.01f,.02f);m=at(J1.x,sol(J1.x,J1.z),J1.z,J1.a+GA.a,T[q]);dessPerso(c[q],&m,&p,J1.voile,ar,false);}
+	if(etat==GALERIE){static const float T[6]={1,.964f,.964f,.933f,1,.882f};const Corps*c[6]={&cAngel,&cElior,&cHotel,&cGhost,&cMoro,&cInc};int q=GA.qui;Pose p=J1.p;int ar=q==0?1:0;if(q==3){ar=6;p.ap[1]=.25f;p.ae[1]=1.05f;p.ar[1]=.18f;}if(q==5&&!GA.vu)teinte(.03f,.02f,.05f,.05f,.03f,.08f);else teinte(1,1,1,.02f,.01f,.02f);m=at(J1.x,sol(J1.x,J1.z),J1.z,J1.a+GA.a,T[q]);dessPerso(c[q],&m,&p,J1.voile,ar,false);}
 	else if(!cach){if(J1.flash>0)teinte(1,1,1,.5f,.1f,.1f);else if(J1.act==A_CRI&&!J1.qui)teinte(.9f,.7f,1,.22f,.05f,.28f);else teinte(1,1,1,.02f,.01f,.02f);m=at(J1.x,sol(J1.x,J1.z),J1.z,J1.a,J1.qui?.964f:1);dessPerso(corpsDe(J1.qui),&m,&J1.p,J1.voile,J1.qui?0:1,J1.act==A_TIR);}
 	if(Co.la&&etat!=TITRE&&etat!=GALERIE&&hypotf(Co.x-cam.x,Co.z-cam.z)>2.3f){teinte(1,1,1,.02f,.01f,.02f);m=at(Co.x,sol(Co.x,Co.z),Co.z,Co.a,J1.qui?1:.964f);dessPerso(corpsDe(J1.qui^1),&m,&Co.p,Co.voile,J1.qui?1:0,false);}
 	teinte(1,1,1,.12f,.04f,.12f);if(J1.act==A_CRI&&!J1.qui){float k=clampf(J1.t/.25f,0,1);m=at(J1.x,sol(J1.x,J1.z),J1.z,0,1);Mtx_Scale(&m,1,k*(1+.02f*sinf(temps*9)),1);dess(mCrist,&m);}
@@ -636,9 +636,9 @@ static bool ecran(float x,float y,float z,float*sx,float*sy){C3D_FVec p=Mtx_Mult
 static void haut2D(void){
 	C3D_AlphaTest(false,GPU_ALWAYS,0);C3D_AlphaBlend(GPU_BLEND_ADD,GPU_BLEND_ADD,GPU_SRC_ALPHA,GPU_ONE_MINUS_SRC_ALPHA,GPU_SRC_ALPHA,GPU_ONE_MINUS_SRC_ALPHA);
 	if(etat==TITRE){C2D_DrawRectangle(0,0,.5f,400,130,CO(10,3,8,190),CO(10,3,8,190),CO(10,3,8,0),CO(10,3,8,0));C2D_DrawImageAt(C2D_SpriteSheetGetImage(shLogo,0),8,6,.5f,NULL,1,1);
-		C2D_DrawRectangle(0,180,.5f,400,60,CO(10,3,8,0),CO(10,3,8,0),CO(10,3,8,230),CO(10,3,8,230));if(fmodf(temps,1.2f)<.85f)txtO(200,200,.9f,CO(255,236,240,255),C_,svOK?"A : continuer    X : nouvelle partie":"Appuie sur A");txtO(396,223,.62f,CO(214,170,184,255),D_,"Démo 0.9");txtO(4,223,.62f,CO(214,170,184,255),G_,"Un jeu de DidiKaria");
+		C2D_DrawRectangle(0,180,.5f,400,60,CO(10,3,8,0),CO(10,3,8,0),CO(10,3,8,230),CO(10,3,8,230));if(fmodf(temps,1.2f)<.85f)txtO(200,200,.9f,CO(255,236,240,255),C_,svOK?"A : continuer    X : nouvelle partie":"Appuie sur A");txtO(396,223,.62f,CO(214,170,184,255),D_,"Démo 0.10");txtO(4,223,.62f,CO(214,170,184,255),G_,"Un jeu de DidiKaria");
 		if(tEtat<1.2f)R_(0,0,400,240,CO(6,2,5,255*(1-tEtat/1.2f)));return;}
-	if(etat==GALERIE){static const char*N[5]={"Angel","Elior","Elior","Ghost","Morozov"},*H[5]={"1,95 m","1,88 m\nVeste sombre","1,88 m\nTenue d'hôtel","1,82 m","1,95 m\nCommandant"};txtO(12,6,1.5f,CO(255,238,242,255),G_,N[GA.qui]);txtO(12,42,.8f,CO(255,214,150,255),G_,H[GA.qui]);return;}
+	if(etat==GALERIE){static const char*N[6]={"Angel","Elior","Elior","Ghost","Morozov","???"},*H[6]={"1,95 m","1,88 m\nVeste sombre","1,88 m\nTenue d'hôtel","1,82 m","1,95 m\nCommandant","Souvenir perdu"};txtO(12,6,1.5f,CO(255,238,242,255),G_,N[GA.qui]);txtO(12,42,.8f,CO(255,214,150,255),G_,H[GA.qui]);return;}
 	if(etat==FIN){R_(0,0,400,240,CO(8,2,6,255));float a=clampf(tEtat/1.5f,0,1);txt(200,46,1.7f,CO(230,60,76,255*a),C_,0,"À suivre...");txt(200,96,.9f,CO(236,222,230,255*a),C_,0,"Niveau %d   Ennemis vaincus : %d",J1.niv,J1.tues);txt(200,118,.78f,CO(236,222,230,255*a),C_,0,"Pièces : %d   Éclats : %d/5   Temps : %d min %02d",J1.pieces,__builtin_popcount(V.ecl&31),(int)tJeu/60,(int)tJeu%60);for(int k=0,y=146;k<2;k++)if(IP[k].n>120){txt(200,y,.8f,CO(140,255,170,255*a),C_,0,"%s : %.0f images/s (minimum %.0f)",k?"Avec relief":"Sans relief",IP[k].n/IP[k].s,IP[k].min);y+=18;}
 		txt(200,184,.72f,CO(190,150,164,255*a),C_,0,"Merci d'avoir joué à la démo !");if(tEtat>2.5f)txt(200,204,.8f,CO(255,236,240,255),C_,0,"A : retour au titre");return;}
 	for(int i=0;i<12;i++)if(no[i].t>0){float x,y;if(ecran(no[i].x,no[i].y,no[i].z,&x,&y)){char b[12];if(no[i].v<0)strcpy(b,"!");else snprintf(b,12,"%d",no[i].v);txtO(x,y-8,no[i].v<0?1.6f:1,no[i].c,C_,b);}}
@@ -668,7 +668,7 @@ static void bas2D(void){
 		txt(160,5,1.0f,CO(240,80,96,255),C_,0,"Commandes");for(int i=0;i<9;i++){float y=30+i*18;R_(10,y,300,18,i&1?CO(30,12,20,255):CO(24,9,16,255));txt(18,y,.72f,CO(255,214,150,255),G_,0,"%s",T[i][0]);txt(302,y,.72f,CO(240,230,236,255),D_,0,"%s",T[i][1]);}
 		if(!sonOK)txt(160,221,.5f,CO(255,190,90,255),C_,0,"Pas de son : Rosalina, Miscellaneous options, Dump DSP firmware");
 		cadre(10,196,svOK?148:300,24,CO(120,20,38,255),CO(214,40,58,255));if(svOK){txt(84,199,.8f,CO(255,240,244,255),C_,0,"Continuer  %d h %02d",(int)sv.t/3600,(int)sv.t/60%60);cadre(162,196,148,24,CO(42,16,26,255),CO(214,40,58,255));txt(236,199,.8f,CO(255,240,244,255),C_,0,"Nouvelle partie");}else txt(160,199,.8f,CO(255,240,244,255),C_,0,"Nouvelle partie");return;}
-	if(etat==GALERIE){static const char*D_1[5]={"Deux épées et un pistolet. Il cristallise son corps pour reprendre de l'énergie.","Se téléporte et excelle au corps à corps. Ici, avec sa veste sombre.","Se téléporte et excelle au corps à corps. Il change de tenue quand il veut.","Excellent tireur. Ses potions renforcent les pouvoirs de l'équipe.","Il promettait à Angel de protéger Tikhaïa. Il mentait."};
+	if(etat==GALERIE){static const char*D_1[6]={"Deux épées et un pistolet. Il cristallise son corps pour reprendre de l'énergie.","Se téléporte et excelle au corps à corps. Ici, avec sa veste sombre.","Se téléporte et excelle au corps à corps. Il change de tenue quand il veut.","Excellent tireur. Ses potions renforcent les pouvoirs de l'équipe.","Il promettait à Angel de protéger Tikhaïa. Il mentait.","Une silhouette, une voix. Angel a oublié tout le reste."};
 		txt(160,10,1.1f,CO(240,80,96,255),C_,0,"Personnages");cadre(10,44,300,84,CO(28,10,18,255),CO(214,40,58,255));txt(22,54,.86f,CO(244,234,240,255),G_,276,"%s",D_1[GA.qui]);
 		txt(160,146,.8f,CO(255,214,150,255),C_,0,"Gauche / Droite : changer");txt(160,168,.8f,CO(255,214,150,255),C_,0,"L / R : faire tourner");txt(160,190,.8f,CO(255,214,150,255),C_,0,"B : retour");return;}
 	// carte
@@ -705,7 +705,7 @@ int main(void){
 	f=fopen("romfs:/atlas.t3x","rb");Tex3DS_Texture tx=Tex3DS_TextureImportStdio(f,&atlas,NULL,false);fclose(f);Tex3DS_TextureFree(tx);C3D_TexSetFilter(&atlas,GPU_NEAREST,GPU_NEAREST);
 	shLogo=C2D_SpriteSheetLoad("romfs:/logo.t3x");shPort=C2D_SpriteSheetLoad("romfs:/portraits.t3x");shCarte=C2D_SpriteSheetLoad("romfs:/carte.t3x");police=C2D_FontLoad("romfs:/pixel.bcfnt");tbuf=C2D_TextBufNew(4096);
 	for(int i=0;i<2;i++)dyn[i]=linearAlloc(DYNMAX*sizeof(Som));
-	cAngel=corps("a");cElior=corps("e");cHotel=corps("h");cGhost=corps("g");mFusilG=M("fusil_g");mBoucl=M("bouclier");mCloche=M("cloche");mBourdon=M("bourdon");mMasse=M("masse");mEclat=M("eclat");mCoffre=M("coffre");cVera=corps("v");cMoro=corps("m");cSold=corps("s");cFus=corps("f");cLourd=corps("b");mEpee=M("epee");mPisto=M("pistolet");mFusil=M("fusil");mSabre=M("sabre");mMarteau=M("marteau");mCrist=M("cristaux");mMem=M("memoire");mBras[0]=M("brasero0");mBras[1]=M("brasero1");mBras[2]=M("brasero2");mFlam=M("flamme");mBatt=M("battant");mGel=M("gel");mArc=M("arc");mOmbre=M("ombre");mPiece=M("piece");mCiel=M("ciel");mVille=M("ville");
+	cAngel=corps("a");cElior=corps("e");cHotel=corps("h");cGhost=corps("g");mFusilG=M("fusil_g");mBoucl=M("bouclier");mCloche=M("cloche");mBourdon=M("bourdon");mMasse=M("masse");mEclat=M("eclat");mCoffre=M("coffre");cVera=corps("v");cMoro=corps("m");cInc=corps("n");cSold=corps("s");cFus=corps("f");cLourd=corps("b");mEpee=M("epee");mPisto=M("pistolet");mFusil=M("fusil");mSabre=M("sabre");mMarteau=M("marteau");mCrist=M("cristaux");mMem=M("memoire");mBras[0]=M("brasero0");mBras[1]=M("brasero1");mBras[2]=M("brasero2");mFlam=M("flamme");mBatt=M("battant");mGel=M("gel");mArc=M("arc");mOmbre=M("ombre");mPiece=M("piece");mCiel=M("ciel");mVille=M("ville");
 	sonInit();J("charge ok, son %d, lineaire libre %lu Ko",sonOK,(unsigned long)linearSpaceFree()/1024);
 	litSauv();titre();u64 av=svcGetSystemTick();tEtat=0;
 	while(aptMainLoop()){
@@ -726,7 +726,7 @@ if(etat==JEU&&(hidKeysDown()&KEY_SELECT))perf=!perf;
 #endif
 			temps+=dt;tEtat+=dt;if(toast>0)toast=fmaxf(0,toast-dt);else if(toast<0)toast=fminf(0,toast+dt);float jdt=dt;if(arret>0){arret-=dt;jdt=dt*.08f;}
 			switch(etat){
-			case GALERIE:case TITRE:volC[0]=volC[1]=0;volC[2]=.75f;{Entree s=E;E=(Entree){0};majJoueur(dt);J1.inv=0;inter=0;E=s;}if(etat==GALERIE){u32 k=hidKeysDown();GA.a+=E.cam*dt*2.4f;if(k&(KEY_RIGHT)){GA.qui=(GA.qui+1)%5;GA.a=0;son(S_BIP,.6f);}if(k&(KEY_LEFT)){GA.qui=(GA.qui+4)%5;GA.a=0;son(S_BIP,.6f);}if(k&(KEY_B|KEY_SELECT)&&tEtat>.2f){etat=TITRE;tEtat=1.2f;}}
+			case GALERIE:case TITRE:volC[0]=volC[1]=0;volC[2]=.75f;{Entree s=E;E=(Entree){0};majJoueur(dt);J1.inv=0;inter=0;E=s;}if(etat==GALERIE){u32 k=hidKeysDown();GA.a+=E.cam*dt*2.4f;if(k&(KEY_RIGHT)){GA.qui=(GA.qui+1)%6;GA.a=0;son(S_BIP,.6f);}if(k&(KEY_LEFT)){GA.qui=(GA.qui+5)%6;GA.a=0;son(S_BIP,.6f);}if(GA.qui==5&&k&KEY_X&&(hidKeysHeld()&(KEY_L|KEY_R))==(KEY_L|KEY_R)){GA.vu=!GA.vu;son(S_CRISTAL,.8f);}if(k&(KEY_B|KEY_SELECT)&&tEtat>.2f){etat=TITRE;tEtat=1.2f;}}
 				else if(hidKeysDown()&KEY_SELECT){etat=GALERIE;tEtat=0;GA.a=0;}
 				else if(tEtat>.6f){u32 k=hidKeysDown();touchPosition t;hidTouchRead(&t);bool zone=(k&KEY_TOUCH)&&t.py>=194,go=zone||(k&(KEY_A|KEY_START|KEY_X)),neuf=!svOK||(k&KEY_X)||(zone&&t.px>=160);
 #ifdef AUTOTEST
