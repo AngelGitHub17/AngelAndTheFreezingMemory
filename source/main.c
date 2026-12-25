@@ -205,7 +205,8 @@ static void sonneur(void);
 static void embuscade(void);
 static bool combat(void);
 static void rondes(void);
-static void reapp(void){J1.x=repX;J1.z=repZ;J1.a=0;for(int k=0;k<2;k++){St[k].pv=St[k].pvm;St[k].cri=80;St[k].mun=6;St[k].ko=0;}J1.pv=J1.pvm=St[J1.qui].pvm;J1.cri=80;J1.mun=6;cam.ox=cam.oz=0;Co.x=repX+1.2f;Co.z=repZ-1;Co.act=0;J1.act=A_LIBRE;J1.inv=1.5f;J1.vx=J1.vz=0;cam.a=0;memset(ba,0,sizeof ba);for(int i=0;i<NE;i++)if(en[i].e<E_MORT){if(zone&&i==12)sonneur();else place(i);}if(zone==1&&(V.etape==6||V.etape==9))embuscade();if(Nu.on){for(int i=0;i<NE;i++)en[i].e=E_RIEN;Nu.v=0;}}
+static bool camCherche;   // à la reprise, la caméra cherche un angle dégagé
+static void reapp(void){J1.x=repX;J1.z=repZ;J1.a=0;for(int k=0;k<2;k++){St[k].pv=St[k].pvm;St[k].cri=80;St[k].mun=6;St[k].ko=0;}J1.pv=J1.pvm=St[J1.qui].pvm;J1.cri=80;J1.mun=6;cam.ox=cam.oz=0;Co.x=repX+1.2f;Co.z=repZ-1;Co.act=0;J1.act=A_LIBRE;J1.inv=1.5f;J1.vx=J1.vz=0;cam.a=0;camCherche=true;memset(ba,0,sizeof ba);for(int i=0;i<NE;i++)if(en[i].e<E_MORT){if(zone&&i==12)sonneur();else place(i);}if(zone==1&&(V.etape==6||V.etape==9))embuscade();if(Nu.on){for(int i=0;i<NE;i++)en[i].e=E_RIEN;Nu.v=0;}}
 static void nouveau(void){if(zone)chargeZone(0);Ch.on=false;memset(&Nu,0,sizeof Nu);memset(&Cf,0,sizeof Cf);memset(&So,0,sizeof So);memset(&V,0,sizeof V);memset(&J1,0,sizeof J1);memset(&Q,0,sizeof Q);memset(pi_,0,sizeof pi_);memset(pa,0,sizeof pa);memset(St,0,sizeof St);memset(&Co,0,sizeof Co);tenueE=0;St[0].pvm=80;St[1].pvm=90;J1.niv=1;Q.gel=1;for(int i=0;i<NE;i++)place(i);porteG(true);repX=CHEMINS[zone][9];repZ=9;reapp();cam.p=.24f;tJeu=0;}
 static void titre(void){nouveau();J1.x=FEUX_X[0]-2.3f;J1.z=FEUX_Z[0]-1.0f;J1.a=PI+.55f;}
 static void versJeu(void){etat=JEU;tEtat=0;}
@@ -539,6 +540,10 @@ static void majCam(float dt){
 #endif
 	if(etat==GALERIE){float a=J1.a;cam.x=J1.x+sinf(a)*3.2f;cam.z=J1.z+cosf(a)*3.2f;cam.y=sol(J1.x,J1.z)+1.12f;cam.a=a+PI;return;}
 	if(etat==TITRE){float a=PI+.45f+.30f*sinf(temps*.22f);cam.x=FEUX_X[zone]-1.7f+sinf(a)*4.3f;cam.z=FEUX_Z[zone]-1.0f+cosf(a)*4.3f;cam.y=sol(FEUX_X[zone],FEUX_Z[zone])+1.86f;cam.a=a+PI;cam.p=-.06f;return;}
+	if(camCherche&&etat==JEU){camCherche=false;float best=0,ba_=0;static const float O[8]={0,.6f,-.6f,1.2f,-1.2f,1.9f,-1.9f,PI};
+		for(int e=0;e<2;e++){best=-1;for(int i=0;i<8;i++){float q=.6f;for(;q<5.2f;q+=.3f)if(case_(J1.x-sinf(O[i])*q,J1.z-cosf(O[i])*q)&2)break;if(q>best+.35f){best=q;ba_=O[i];}}
+			float x=CHEMINS[zone][(int)clampf(J1.z,0,L-1)];if(e||(best>4.5f&&!(zone&&fabsf(J1.z-PORTE_Z)<7&&fabsf(J1.x-x)>2))||!libre(x,J1.z,.45f))break;J1.x=x;Co.x=x+1.2f;}   // trop à l'étroit : on reprend au milieu du chemin
+		cam.a=ba_;cam.d=best<5?fmaxf(1.4f,best-.4f):5.2f;}
 	cam.a+=E.cam*dt*2.3f;cam.p=clampf(cam.p+E.camy*dt*1.2f,.02f,.75f);float n=hypotf(E.x,E.z);
 	if(!E.cam&&n>.3f&&J1.act==A_LIBRE){float d=angd(cam.a,atan2f(E.x,E.z));if(fabsf(d)<2.3f)cam.a+=d*dt*.95f*n;}
 	if(etat==JEU&&!E.cam){ // la caméra se dégage : derrière le personnage après une téléportation, ou sur le côté si un ennemi le cache
