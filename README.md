@@ -55,7 +55,8 @@ GitHub s'en charge (`.github/workflows/publier.yml`) :
 3. Envoyer sur `main`. La release `v0.13` se crée avec ses fichiers, et NounoursStore la trouve toute seule.
 
 - Sans changement de `VERSION`, GitHub vérifie seulement que le jeu se compile.
-- Les joueurs reçoivent une petite mise à jour (`-maj.cia`). Si elle dépasse la moitié du jeu, le jeu complet est publié à la place.
+- Les joueurs reçoivent toujours le jeu complet : `maj_natives` est à `false` dans `paquet.json`, car sur la vraie 3DS une petite mise à jour s'installe mais l'ancien jeu se lance encore.
+- Avec `maj_natives` à `true`, ils reçoivent une petite mise à jour (`-maj.cia`). Si elle dépasse la moitié du jeu, le jeu complet est publié à la place.
   Pour le demander exprès : `COMPLET:=0.16` dans le `Makefile` (le même numéro que `VERSION`).
 - Un envoi a échoué ? *Actions > Publier le jeu > Run workflow* le relance.
 - Ne jamais supprimer le `base-X.Y.json` joint à une release : il sert à calculer les mises à jour suivantes.

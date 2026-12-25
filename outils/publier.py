@@ -34,7 +34,7 @@ def plan():
 
 def paquet():
     v = version(); base = json.load(open(ETAT)); f = lambda g: f"build/{NOM}-{v}{'-maj' if g == 'maj' else ''}.cia"
-    genre = 'maj' if base.get('fichier') and not re.search(rf'^COMPLET:={re.escape(v)}\s*$', open('Makefile').read(), re.M) else 'base'; subprocess.run(['bash', 'cia/faire_cia.sh', genre], check=True)
+    genre = 'maj' if base.get('fichier') and json.load(open('paquet.json')).get('maj_natives', True) and not re.search(rf'^COMPLET:={re.escape(v)}\s*$', open('Makefile').read(), re.M) else 'base'; subprocess.run(['bash', 'cia/faire_cia.sh', genre], check=True)
     if genre == 'maj' and os.path.getsize(f('maj')) * 2 > base['taille']:
         print('::notice::La mise à jour dépasse la moitié du jeu : publication du jeu complet.'); os.remove(f('maj')); genre = 'base'; subprocess.run(['bash', 'cia/faire_cia.sh', 'base'], check=True)
     dsx = f'build/{NOM}-{v}.3dsx'; shutil.copy('build/jeu.3dsx', dsx)

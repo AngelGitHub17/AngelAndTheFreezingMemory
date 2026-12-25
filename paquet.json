@@ -1,2 +1,2 @@
 {"nom":"AngelAndTheFreezingMemory","elf":"build/jeu.elf","rsf":"cia/jeu.rsf","romfs":"romfs",
- "icone":"build/icone.icn","banniere":"build/banniere.bnr","sortie":"build"}
+ "icone":"build/icone.icn","banniere":"build/banniere.bnr","sortie":"build", "maj_natives": false}
