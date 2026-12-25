@@ -203,9 +203,12 @@ def cgfx():
     for k, q in enumerate(tous):
         P(q, texte(([nom_r] + noms)[k])); W(q + 8, k); W(q + 12, 0 if k else -1)
         if k: P(q + 16, racine)
+        if k:                                                                             # os neutre : pas d'orientation forcée vers la caméra (celle de la bannière plate), et tout est recalculé à chaque image
+            W(q + 4, 64 | 128 | 256); struct.pack_into("<9f", e, q + 32, 1, 1, 1, 0, 0, 0, 0, 0, 0); W(q + 0xD4, 0)
+            for m in range(3): struct.pack_into("<12f", e, q + 0x44 + 48 * m, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0)
         if k > 1: P(q + 24, tous[k - 1])
         if 0 < k < len(tous) - 1: P(q + 28, tous[k + 1])
-    P(racine + 20, os_[0]); W(0xEEC, len(tous)); P(0xEF0, dictionnaire(list(zip([nom_r] + noms, tous))))
+    W(racine + 0xD4, 0); P(racine + 20, os_[0]); W(0xEEC, len(tous)); P(0xEF0, dictionnaire(list(zip([nom_r] + noms, tous))))
     grp = [0x2A4]
     for n in noms:
         q = ajouter(e[0x2A4:0x2D4]); grp.append(q)
@@ -217,40 +220,45 @@ def cgfx():
         q = 0x838 if k == 0 else ajouter(e[0x838:0x8B8]); mail.append(q)
         if k:
             for d_ in (0xC, 0x20, 0x70): v = 0x838 + d_ + struct.unpack_from("<i", e, 0x838 + d_)[0]; P(q + d_, v)
-        e[q + 0x25] = k; W(q + 0x28, k)
+        W(q + 0x18, k); e[q + 0x25] = k; assert G(q + 0x28) == 0              # sa forme, son rang ; +0x28 reste à zéro (sinon : plantage du menu HOME)
     q = mots(*[0] * len(noms)); W(0x1A0, len(noms)); P(0x1A4, q)
     for k in range(len(noms)): P(q + 4 * k, mail[k])
-    # les triangles de chaque morceau
-    som, ind, desc = [], {n: [] for n in noms}, {}
-    deja = {}
+    # une forme par morceau : ses sommets, un seul groupe de triangles, un seul os
+    som, ind = {n: [] for n in noms}, {n: [] for n in noms}; deja = {n: {} for n in noms}
     for n, tri in tris:
         for v in tri:
             v = tuple(round(float(x), 4) for x in v)
-            if v not in deja: deja[v] = len(som); som.append(v)
-            ind[n].append(deja[v])
-    sm = mots(*[0] * len(noms)); W(0xD74, len(noms)); P(0xD78, sm)
+            if v not in deja[n]: deja[n][v] = len(som[n]); som[n].append(v)
+            ind[n].append(deja[n][v])
+    assert G(0x1B0) == 1 and 0x1B4 + G(0x1B4) == 0x1D4 and 0x1D4 + G(0x1D4) == 0xD48 and G(0xD48) == 0x10000001 and G(0xE34) == 0x40000002 and 0xD64 + G(0xD64) == 0xD94 and G(0xD80) == 1 and 0xD90 + G(0xD90) == 0xE34
+    desc, flux, formes = {}, {}, []
     for k, n in enumerate(noms):
-        d_ = ajouter(e[0xE08:0xE34]); W(d_, 0x1403); W(d_ + 8, len(ind[n]) * 2); desc[n] = d_; pd = mots(0); P(pd, d_); bo = mots(0); fa = mots(1, 0, 1, 0, 0, 0); P(fa + 4, pd); P(fa + 12, bo); pf = mots(0); P(pf, fa); bi = mots(k + 1)
-        a = mots(1, 0, 0, 1, 0); P(a + 4, bi); P(a + 16, pf); P(sm + 4 * k, a)
+        f = ajouter(e[0xD48:0xD8C]); formes.append(f); P(f + 12, 0xD54 + G(0xD54)); X = np.array(som[n])[:, :3]; mi, ma = X.min(0) - 1, X.max(0) + 1
+        bo = ajouter(e[0xD94:0xDD4]); P(f + 0x1C, bo); struct.pack_into("<3f", e, bo + 4, *((ma + mi) / 2)); struct.pack_into("<3f", e, bo + 0x34, *(ma - mi))
+        d_ = ajouter(e[0xE08:0xE34]); W(d_, 0x1403); W(d_ + 8, len(ind[n]) * 2); desc[n] = d_; pd = mots(0); P(pd, d_); tp = mots(0); fa = mots(1, 0, 1, 0, 0, 0); P(fa + 4, pd); P(fa + 12, tp); pf = mots(0); P(pf, fa); bi = mots(k + 1)
+        a = mots(1, 0, 0, 1, 0); P(a + 4, bi); P(a + 16, pf); la = mots(0); P(la, a); W(f + 0x2C, 1); P(f + 0x30, la)
+        fx = ajouter(e[0xE34:0xED4]); flux[n] = fx; lf = mots(0); P(lf, fx); W(f + 0x38, 1); P(f + 0x3C, lf)
+    q = mots(*[0] * len(noms)); W(0x1B0, len(noms)); P(0x1B4, q)
+    for k, f in enumerate(formes): P(q + 4 * k, f)
     # l'animation
     el = []
     for n in noms:
-        q = mots(0, 0, 0, 0, 5, 1., 1., 1., 0., 0, 0., 0, 0, 0, 0); P(q + 4, texte(n)); P(q + 8, texte(n)); W(q, sum(1 << b for b in (6, 7, 8, 9, 11, 22))); K = 16
+        q = mots(0, 0, 0, 0, 5, 1., 1., 1., 0., 0, 0., 0, 0, 0, 0); P(q + 4, texte(n)); P(q + 8, texte("")); P(q + 12, texte("")); W(q, sum(1 << b for b in (6, 7, 8, 9, 11))); K = 16
         for place_, c_ in ((9, 0), (12, 1), (13, 2), (14, 3)):                  # rotation Y, puis translation
             v = [pose(n, k / K)[c_] for k in range(K + 1)]; dt = 1e-4; w = [(pose(n, k / K + dt)[c_] - pose(n, k / K - dt)[c_]) / (2 * dt * IMAGES) for k in range(K + 1)]
-            c = mots(0., float(IMAGES), 0x0101, 4, 1, 4, 0., float(IMAGES), 8, K + 1, 1 / IMAGES, *[x for k in range(K + 1) for x in (k * IMAGES / K, float(v[k]), float(w[k]), float(w[k]))]); P(q + 4 * (5 + (place_ - 5)), c)
+            c = mots(0., float(IMAGES), 0x0101, 0, 1, 4, 0., float(IMAGES), 8, K + 1, 1 / IMAGES, *[x for k in range(K + 1) for x in (k * IMAGES / K, float(v[k]), float(w[k]), float(w[k]))]); P(q + 4 * (5 + (place_ - 5)), c)
         el.append((n, q))
     an = ajouter(b"CANM" + struct.pack("<7I", 0x05000000, 0, 0, 1, 0, len(el), 0) + bytes(8)); struct.pack_into("<f", e, an + 20, float(IMAGES)); P(an + 8, texte("COMMON")); a = bytes(e).index(b"SkeletalAnimation\0"); P(an + 12, a); P(an + 28, dictionnaire(el))
     W(0x1C + 9 * 8, 1); P(0x1C + 9 * 8 + 4, dictionnaire([("COMMON", an)]))
     # la fin : les données brutes (triangles, sommets, image)
     e.extend(b"\0" * ((-len(e) - 8) % 0x80)); im = len(e); W(0x18, im - 0x14); e.extend(b"IMAG" + bytes(4))
     for n in noms: q = ajouter(struct.pack("<%dH" % len(ind[n]), *ind[n])); P(desc[n] + 12, q); e.extend(b"\0" * (-len(e) % 8))
-    V = b"".join(struct.pack("<5f", *v) for v in som); q = ajouter(V); W(0xE48, len(V)); P(0xE4C, q)
+    for n in noms: V = b"".join(struct.pack("<5f", *v) for v in som[n]); q = ajouter(V); W(flux[n] + 0x14, len(V)); P(flux[n] + 0x18, q)
     px = np.array(atlas).astype(int); px = (px[..., 0] >> 4) << 12 | (px[..., 1] >> 4) << 8 | (px[..., 2] >> 4) << 4 | px[..., 3] >> 4
     T = b"".join(struct.pack("<H", px[by + (m >> 1 & 1 | m >> 2 & 2 | m >> 3 & 4), bx + (m & 1 | m >> 1 & 2 | m >> 2 & 4)]) for by in range(0, 256, 8) for bx in range(0, 256, 8) for m in range(64))
     e.extend(b"\0" * (-len(e) % 0x80)); q = len(e); e.extend(T); W(0x1024, 256); W(0x1048, 256); W(0x1050, len(T)); P(0x1054, q); W(0xC, len(e)); W(im + 4, len(e) - im)
-    X = np.array(som)[:, :3]; mi, ma = X.min(0) - 1, X.max(0) + 1; struct.pack_into("<3f", e, 0xD98, *((ma + mi) / 2)); struct.pack_into("<3f", e, 0xDC8, *(ma - mi)); assert len(e) < 0x80000 and len(som) < 65536
-    open(B + "banniere.cgfx", "wb").write(e); print("bannière 3D animée :", len(tris), "triangles,", len(som), "sommets,", len(e) >> 10, "Ko")
+    assert len(e) < 0x80000 and max(map(len, som.values())) < 65536
+    open(B + "banniere.cgfx", "wb").write(e); print("bannière 3D animée :", len(tris), "triangles,", sum(map(len, som.values())), "sommets,", len(e) >> 10, "Ko")
 
 
 def apercu():
@@ -258,10 +266,10 @@ def apercu():
     e = open(B + "banniere.cgfx", "rb").read(); g = lambda q: struct.unpack_from("<I", e, q)[0]; rel = lambda q: q + struct.unpack_from("<i", e, q)[0] if g(q) else 0          # noqa: E731
     mot = lambda q: e[q:e.index(0, q)].decode()          # noqa: E731
     def liste(q): assert e[q:q + 4] == b"DICT"; return {mot(rel(q + 28 + 16 * k + 8)): rel(q + 28 + 16 * k + 12) for k in range(g(q + 8))}
-    S = np.frombuffer(e, "<f4", g(0xE48) // 4, rel(0xE4C)).reshape(-1, 5); px = rel(0x1054); A = np.zeros((256, 256, 4))
-    os_ = sorted(((g(a + 8), n) for n, a in liste(rel(0xEF0)).items())); sm = rel(0xD78); lots = []
-    for k in range(g(0xD74)):
-        a = rel(sm + 4 * k); bi = g(rel(a + 4)); d = rel(rel(rel(rel(a + 16)) + 4)); lots.append((os_[bi][1], np.frombuffer(e, "<u2", g(d + 8) // 2, rel(d + 12)).reshape(-1, 3)))
+    px = rel(0x1054); A = np.zeros((256, 256, 4)); os_ = sorted(((g(a + 8), n) for n, a in liste(rel(0xEF0)).items())); lots = []
+    for m in range(g(0x1A0)):
+        me = rel(rel(0x1A4) + 4 * m); f = rel(rel(0x1B4) + 4 * g(me + 0x18)); a = rel(rel(f + 0x30)); d = rel(rel(rel(rel(a + 16)) + 4)); fx = rel(rel(f + 0x3C))
+        S = np.frombuffer(e, "<f4", g(fx + 0x14) // 4, rel(fx + 0x18)).reshape(-1, 5); lots.append((os_[g(rel(a + 4))][1], np.frombuffer(e, "<u2", g(d + 8) // 2, rel(d + 12)).reshape(-1, 3), S))
     i = 0
     for by in range(0, 256, 8):
         for bx in range(0, 256, 8):
@@ -273,7 +281,7 @@ def apercu():
     vues = []; H, W = 240, 400
     for j in range(6):
         t = duree * j / 6; im = np.full((H, W, 3), (.90, .91, .94)); De = 60.; f = H / 24.4 * De
-        for n, tr_ in lots:
+        for n, tr_, S in lots:
             ry, x, y, z = (courbe(rel(mv[n] + 4 * k), t) for k in (9, 12, 13, 14)); c, s = math.cos(ry), math.sin(ry); P = S[:, :3]; Q = np.stack([P[:, 0] * c + P[:, 2] * s + x, P[:, 1] + y, -P[:, 0] * s + P[:, 2] * c + z], 1); w = f / (De - Q[:, 2]); X, Y = Q[:, 0] * w + W / 2, H / 2 - (Q[:, 1] + 1) * w
             for a in tr_:
                 (x0, x1, x2), (y0, y1, y2) = X[a], Y[a]; d = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0)

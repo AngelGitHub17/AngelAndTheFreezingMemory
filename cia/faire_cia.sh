@@ -11,7 +11,7 @@ import numpy as np,wave
 a=np.fromfile('romfs/scene.raw','<i2').reshape(-1,2)[:int(22050*2.9)].astype(float); n=len(a); a*=np.minimum(1,(n-np.arange(n))/9000)[:,None]
 w=wave.open('build/banniere.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(22050); w.writeframes(a.astype('<i2').tobytes())
 P
-# bannière fixe : celle de outils/banniere3d.py (animée) fait planter le menu HOME d'une vraie console (0.13)
+# bannière fixe : l'animée (outils/banniere3d.py, corrigée depuis la 0.13) attend un essai sur une vraie console
 $BT makebanner -i cia/banniere.png -a build/banniere.wav -o build/banniere.bnr
 $BT makesmdh -s "Angel and the Freezing Memory" -l "Angel and the Freezing Memory - Démo $V" -p "DidiKaria - NounoursCorp" -i gfx/icon.png -f visible,allow3d -o build/icone.icn
 MAKEROM=$MK python3 outils/paquet3ds.py $GENRE $V paquet.json
