@@ -8,6 +8,8 @@ T:=build$(SUF)
 ARCH:=-march=armv6k -mtune=mpcore -mfloat-abi=hard -mtp=soft
 CF:=-O2 -Wall -Wno-unused-function -mword-relocations -ffunction-sections -ffast-math $(ARCH) -D__3DS__ -I$(CTRULIB)/include -I$(T) -Isource -DVERSION=\"$(VERSION)\" $(DEF)
 all: $(T)/jeu.3dsx
+# même arrondi sur tous les processeurs : sinon, les mises à jour contiendraient des fichiers « changés » pour rien
+donnees: export OPENBLAS_CORETYPE=Haswell
 donnees: ; python3 outils/modeles.py && python3 outils/sons.py && python3 outils/interface.py
 $(T): ; mkdir -p $(T)
 $(T)/scene.shbin: source/scene.v.pica | $(T) ; picasso -o $@ $<
