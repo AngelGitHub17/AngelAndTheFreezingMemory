@@ -7,7 +7,7 @@ set -e
 cd "$(dirname "$0")/.."; GENRE=${1:?base ou maj}; V=$(sed -n 's/^VERSION:=//p' Makefile); O=${OUTILS:-/home/claude/outils3ds}
 MK=$(command -v makerom || echo $O/Project_CTR-master/makerom/bin/makerom); BT=$(command -v bannertool || echo $O/bannertool)
 # le programme doit être plus récent que les sources et porter le bon numéro, sinon on emballerait une ancienne version
-[ build/jeu.elf -nt source/main.c ] && grep -aqF " $V" build/jeu.elf || { echo "build/jeu.elf n'est pas à jour pour $V : lance make d'abord"; exit 1; }
+[ build/jeu.elf -nt source/main.c ] && grep -aqF "$V" build/jeu.elf || { echo "build/jeu.elf n'est pas à jour pour $V : lance make d'abord"; exit 1; }
 python3 - <<'P'
 import numpy as np,wave
 a=np.fromfile('romfs/scene.raw','<i2').reshape(-1,2)[:int(22050*2.9)].astype(float); n=len(a); a*=np.minimum(1,(n-np.arange(n))/9000)[:,None]
