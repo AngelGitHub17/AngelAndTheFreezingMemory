@@ -211,3 +211,73 @@ Angel|0|Des histoires de soldats.
 Elior|2|...
 Ghost|0|Je compte tout. Même les silences.
 |0|Au bout de la route, les lumières de la base.
+[base]
+|0|La base de l'armée. Des miradors, des murs, des camions.
+Ghost|0|Trois projecteurs. Si la lumière reste sur vous, ils sonnent l'alarme.
+Elior|1|Et Morozov est derrière tout ça.
+Angel|1|Il a emmené tout un village. On les retrouve d'abord.
+[projecteurs]
+Ghost|0|Je peux éteindre les lampes. Une balle chacune.
+Ghost|0|Ou alors vous courez de cachette en cachette. C'est votre affaire.
+[noir]
+|0|La dernière lampe éclate. La cour est noire.
+Ghost|0|Voilà. C'est mieux comme ça.
+[baraques]
+|0|Des baraques, des grilles. Derrière, des gens se serrent les uns contre les autres.
+Elior|2|Ce sont eux. Les habitants de Tikhaïa.
+Angel|1|On ouvre tout.
+[grille]
+|0|La grille du commandement est fermée. Il faut une clé.
+Elior|0|Quelqu'un ici doit savoir où elle est.
+[cellule1]
+|0|La grille cède. Une femme sort, les mains sur les yeux.
+|0|« Vous venez de Tikhaïa ? Est-ce que Vera est vivante ? »
+Angel|3|Oui. Elle vous attend.
+[cellule2]
+|0|« Ils nous posaient toujours la même question. Où est le document ? »
+Elior|0|Et vous le saviez ?
+|0|« Personne ne savait. Ils ont continué quand même. »
+[cellule3]
+|0|Un vieil homme reste sur le seuil. Il regarde Angel longtemps.
+|0|« Toi, je te connais. Tu es venu un été. Tu dessinais dans un carnet. »
+Angel|2|...Oui.
+|0|« Tiens. J'ai pris cette clé à un garde. La grille du commandement. »
+[morozov1]
+Morozov|0|Angel. Tu es en retard de plusieurs mois. Je t'ai cru mort.
+Angel|1|Vous aviez promis de les protéger.
+Morozov|0|Je les ai mis à l'abri. Les murs sont solides, tu as vu.
+Morozov|0|Messieurs, raccompagnez-les.
+Ghost|0|Il reste en hauteur. De loin, je peux l'atteindre.
+[morozov2]
+Morozov|0|Bien. Il faut toujours tout faire soi-même.
+Ghost|0|Il tire mieux que ses hommes. Restez derrière les sacs.
+[morozov3_dit]
+Morozov|0|Elior, c'est cela ? Savez-vous qui m'a dessiné le plan du village ?
+Elior|1|Oui. Il me l'a dit. Lui.
+Morozov|2|...Il vous l'a dit.
+Elior|1|Vous lui avez menti, et lui, il a dit la vérité. Voilà la différence.
+|0|Angel relève ses épées. Il se sent plus fort.
+[morozov3_tait]
+Morozov|0|Elior, c'est cela ? Savez-vous qui m'a dessiné le plan du village ?
+Elior|2|...Angel ?
+Morozov|0|Il ne vous a rien dit. C'est un bon soldat : il se tait.
+Angel|2|Elior, je voulais te le dire.
+Elior|2|Pas maintenant.
+|0|Elior baisse les bras. Il ne se bat plus.
+[elior_revient]
+Elior|1|On en reparlera. Mais pas devant lui.
+[base_fin_dit]
+|0|Morozov met un genou à terre. Son sabre glisse dans la neige.
+Morozov|2|J'ai fait ce qu'il fallait. Tu le comprendras.
+Angel|0|Non.
+Elior|0|Viens, Angel. Le document doit être à l'intérieur.
+[base_fin_tait]
+|0|Morozov met un genou à terre. Son sabre glisse dans la neige.
+Morozov|2|Tu vois ? Toi aussi, tu mens pour protéger les gens.
+Angel|2|...
+Elior|2|Le document. On entre, on le prend, et après on parle.
+[bureau]
+|0|Le bureau est vide. Un coffre est ouvert. Il n'y a plus rien dedans.
+Ghost|0|Un ordre de transport. Parti hier soir, sous escorte.
+Angel|0|Pour où ?
+Ghost|0|Stalingrad.

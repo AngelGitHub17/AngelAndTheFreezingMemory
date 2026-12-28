@@ -2,6 +2,12 @@
 
 Une partie « ## X.Y » par version : elle devient le texte de la release.
 
+## 0.18
+- **Nouveau lieu : la base de l'armée.** Une fois le fleuve terminé, prends la route de la base : la partie continue.
+- Trois projecteurs à éviter ou à éteindre avec Ghost, et les habitants de Tikhaïa à libérer.
+- **Nouveau boss : le commandant Morozov**, en trois phases. Ton choix au village change le combat.
+- Les anciennes sauvegardes sont gardées.
+
 ## 0.17
 - **Nouveau lieu : le fleuve gelé.** Une fois le village terminé, prends la route du fleuve : la partie continue.
 - **Ghost est jouable !** Tir rapide, visée à la lunette, coups de crosse, et trois fioles pour toute l'équipe. On joue maintenant à trois.

@@ -1,6 +1,6 @@
 # Le fleuve gelé
 
-> Lieu et arrivée de Ghost validés par DidiKaria (24 et 26/12/2026). Tout le reste de cette page est une **PROPOSITION**.
+> Lieu, arrivée de Ghost, scène de la rencontre et nom du boss « le Foreur » validés par DidiKaria (24, 26 et 28/12/2026). Le reste de cette page est une **PROPOSITION**.
 
 ## Ce qui est jouable (0.17)
 1. **La rive.** Angel et Elior quittent le village et arrivent au fleuve.
@@ -16,7 +16,3 @@ Le plan (`duree.md`) prévoit 18 zones ici, et Ghost qui rejoint l'équipe à la
 
 ## Fioles
 Une fleur de givre ramassée permet de refaire une fiole. Rouge : force. Orange : protection. Vert : soin de l'équipe.
-
-## À décider par DidiKaria
-- La rencontre avec Ghost : est-ce bien comme cela qu'il aborde Angel et Elior ?
-- Le nom du boss, « le Foreur ».

@@ -377,6 +377,18 @@ loft([(-.42,.20,.20,0,0),(-.30,.34,.34,0,0),(.22,.34,.34,0,0),(.36,.16,.16,0,0)]
 g=M(); q=M(); cone(5,.02,0,.24,"blanc",(.50,.72,.66),m=q); g.add(q)                                         # fleur de givre : l'ingrédient des potions
 for i in range(6): pointe(g,(0,.20,0),(.16*math.sin(i*1.047),.10,.16*math.cos(i*1.047)),.035,(.80,.93,1) if i%2 else (.62,.82,1),"glace")
 pointe(g,(0,.20,0),(0,.20,0),.04,(1,.92,.62),"glace"); MOD["givre"]=g.contour(.010,(.10,.16,.34))
+# --- habitant de Tikhaïa : bonnet, écharpe, manteau (PROPOSITION)
+HB=(.36,.30,.22); t=loft([(-.06,.20,.14,0,0),(.14,.18,.13,0,0),(.38,.215,.14,0,0),(.52,.18,.115,0,0),(.58,.08,.07,0,0)],.5,"tissu",HB)
+boite(-.014,-.02,.12,.014,.42,.155,"blanc",(.16,.12,.12),t); loft([(.43,.205,.16,0,.0),(.60,.15,.13,0,.0)],.5,"tissu",(.24,.44,.52),m=t); boite(-.15,.12,.12,-.05,.50,.175,"tissu",(.24,.44,.52),t)
+h=loft([(0,.115,.105,0,.0),(.06,.165,.15,0,.01),(.24,.19,.175,0,0),(.40,.185,.17,0,0)],.5,"blanc",SK,face="v_vera")
+loft([(.02,.17,.10,0,-.085),(.30,.205,.15,0,-.045)],.5,"tissu",(.30,.22,.20),m=h); loft([(.29,.215,.20,0,0),(.37,.225,.21,0,0)],.5,"tissu",(.62,.56,.50),m=h); loft([(.37,.21,.20,0,0),(.50,.17,.16,0,-.01),(.56,.06,.06,0,-.01)],.5,"tissu",(.40,.26,.20),m=h)
+perso("p_",SK,t,HB,(.20,.15,.15),(.18,.15,.17),(.12,.09,.10),(.52,.44,.42),h,1.04)
+c=M(); loft([(-.52,.27,.21,0,0),(0,.19,.145,0,0)],.5,"tissu",HB,bas=False,m=c); loft([(-.525,.273,.213,0,0),(-.46,.266,.208,0,0)],.5,"blanc",(.52,.44,.42),bas=False,m=c); MOD["p_pan"]=c.contour(.016)
+g=M(); boite(-.30,-.28,-.30,.30,.28,.24,"metal",(.34,.30,.36),g); boite(-.36,-.34,.22,.36,.34,.32,"metal",(.46,.40,.46),g); boite(-.28,-.26,.31,.28,.26,.36,"blanc",(1,.96,.74),g); boite(-.05,-.62,-.05,.05,-.28,.05,"metal",(.30,.26,.32),g); MOD["projo"]=g.contour(.02)   # projecteur : la cible de Ghost
+g=M()                                                                                                       # grille d'une cellule
+for i in range(6): boite(-.62+i*.236,0,-.04,-.56+i*.236,2.0,.04,"metal",(.44,.40,.48),g)
+for y in(.25,1.0,1.75): boite(-.66,y,-.05,.66,y+.09,.05,"metal",(.38,.34,.42),g)
+boite(.30,.86,.04,.62,1.24,.16,"metal",(.86,.62,.26),g); MOD["grille"]=g.contour(.014)
 # --- commandant Morozov : celui qui a menti à Angel
 GR=(.17,.15,.20)
 t=loft([(-.06,.185,.125,0,0),(.12,.170,.115,0,0),(.38,.232,.140,0,0),(.52,.21,.118,0,0),(.58,.09,.08,0,0)],.42,"tissu",GR)
@@ -502,9 +514,10 @@ ZO=0                      # zone en cours de construction : 0 forêt et front, 1
 def cx(z):
     if ZO==1: return 32+5*math.sin(z/25)
     if ZO==3: return 32+3*math.sin(z/24)
+    if ZO==4: return 32+3*math.sin(z/23)
     return 32+9*math.sin(z/20)*(1 if z<92 else max(0,1-(z-92)/14))
 def larg(z):
-    P=[(0,3),(10,7),(24,8),(33,14),(38,19),(98,19),(104,11),(114,8),(119,7),(126,13),(145,13),(152,6),(160,3)] if ZO==3 else [(0,3),(8,6),(30,7),(44,14),(72,14),(80,7),(92,15),(124,15),(133,7),(144,5),(150,5),(160,3)] if ZO==1 else [(0,2),(6,7),(16,9),(24,5),(42,5),(50,11),(68,12),(76,4.5),(84,5),(91,12),(106,12),(112,5),(116,6),(124,14),(148,14),(154,6),(160,2)]
+    P=[(0,3),(9,6),(20,7),(28,15),(58,15),(65,10),(71,13),(97,13),(104,9),(112,15),(147,15),(153,9),(160,4)] if ZO==4 else [(0,3),(10,7),(24,8),(33,14),(38,19),(98,19),(104,11),(114,8),(119,7),(126,13),(145,13),(152,6),(160,3)] if ZO==3 else [(0,3),(8,6),(30,7),(44,14),(72,14),(80,7),(92,15),(124,15),(133,7),(144,5),(150,5),(160,3)] if ZO==1 else [(0,2),(6,7),(16,9),(24,5),(42,5),(50,11),(68,12),(76,4.5),(84,5),(91,12),(106,12),(112,5),(116,6),(124,14),(148,14),(154,6),(160,2)]
     for (a,u),(b,v) in zip(P,P[1:]):
         if z<=b: k=(z-a)/(b-a); k=k*k*(3-2*k); return u+(v-u)*k
     return 2
@@ -676,7 +689,7 @@ def terrain():
   for j in range(L//2):
       for i in range(W//2):
           q=[(i*2,j*2+2),(i*2+2,j*2+2),(i*2+2,j*2),(i*2,j*2)]; pp=[(x,GH[z//2,x//2],z) for x,z in q]
-          x,z=i*2+1,j*2+1; d=dist(x,z); mi_=mince(x,z); gl_=glace(z) and d<2.5; pi=ZO!=3 and (abs(x-cx(z))<2.1+.8*no(x*3,z*3) or (ZO==1 or z>116) and d<0 and no(x*2,z*2)>.5) or ZO==3 and not gl_ and abs(x-cx(z))<2.1+.8*no(x*3,z*3)
+          x,z=i*2+1,j*2+1; d=dist(x,z); mi_=mince(x,z); gl_=glace(z) and d<2.5; pi=ZO!=3 and (abs(x-cx(z))<2.1+.8*no(x*3,z*3) or (ZO==1 or z>116) and d<0 and no(x*2,z*2)>.5) or ZO==3 and not gl_ and abs(x-cx(z))<2.1+.8*no(x*3,z*3) or ZO==4 and z>25 and d<0 and no(x*1.5,z*1.5)>.36
           def cv(x,z):
               o=1.
               for a,b,rr in ombres:
@@ -712,7 +725,7 @@ with open(R+"/romfs/modeles.bin","wb") as f:
     for n,d,k in tab: f.write(struct.pack("<16sII",n.encode(),d,k))
     f.write(buf)
 print("modèles",nv)
-CARTE=Image.new("RGBA",(512,320)); CH=[]
+CARTE=Image.new("RGBA",(640,320)); CH=[]
 def en_ete(stat):   # même décor, avant la guerre : la neige devient herbe, toits et feuillages
     N=lambda u,t:(u[0]-T["neige"][0]/256+T[t][0]/256,u[1]+T["neige"][1]/256-T[t][1]/256)
     dans=lambda u:T["neige"][0]<=u[0]*256<T["neige"][0]+32 and T["neige"][1]<=(1-u[1])*256<T["neige"][1]+32
@@ -878,17 +891,74 @@ GIV=[(c(16,-3.2),16.),(20.,50.),(44.5,47.),(c(61,-2),61.),(21.,86.),(43.5,92.),(
 QUAI=(c(69,-11)+4.0,66.5)
 foret(37)
 terrain(); ecrit_zone(3); FEUX.append(feux[0])
+# ================================================================ zone 4 : la base de l'armée (PROPOSITION, d'après la fiche validée de Morozov)
+ZO=4; debut(); GR_=(.40,.36,.40)
+def baraque(seed):                              # front vers +z, ouverture sombre au milieu
+    m=M(); co=(.38,.27,.24); boite(-2.6,-.4,-1.7,2.6,2.7,.3,"bois",co,m,1.3)
+    boite(-2.6,-.4,.3,-.72,2.7,1.7,"bois",co,m,1.3); boite(.72,-.4,.3,2.6,2.7,1.7,"bois",co,m,1.3); boite(-.72,2.05,.3,.72,2.7,1.7,"bois",co,m,1.3)
+    m.quad((-.72,0,.32),(.72,0,.32),(.72,2.05,.32),(-.72,2.05,.32),"blanc",(.05,.03,.05))
+    boite(-2.85,2.7,-1.95,2.85,2.86,1.95,"metal",(.30,.26,.30),m,2); loft([(2.86,2.8,1.9,0,-.0),(3.1,2.5,1.6,.1,0),(3.2,1.4,.9,0,0)],.3,"neige",(.78,.75,.87),m=m)
+    for X in(-1.75,1.75): m.quad((X-.36,1.2,1.72),(X+.36,1.2,1.72),(X+.36,1.85,1.72),(X-.36,1.85,1.72),"fenetre",(1,1,1)); [boite(X-.34+i*.22,1.15,1.72,X-.30+i*.22,1.9,1.77,"metal",(.4,.36,.42),m) for i in range(4)]
+    return m
+def quartier():                                 # le bâtiment de Morozov : front vers -z, balcon au-dessus de la porte
+    m=M(); co=(.42,.34,.38); texs=None
+    for i in range(6):
+        for j in range(3): X=-7.5+i*2.5; f="f_lum" if j==1 and i in(1,4) else "fenetre" if j<2 and i not in(2,3) else "brique"; boite(X,-.4 if j==0 else j*2.4,-2.5,X+2.5,(j+1)*2.4,2.5,"brique",co,m,0,{"av":"brique","ar":f})
+    boite(-7.8,7.2,-2.8,7.8,7.5,2.8,"metal",(.34,.28,.33),m,2); boite(-7.7,7.5,-2.7,7.7,7.72,2.7,"neige",(.78,.75,.87),m,2)
+    boite(-1.1,0,-2.62,1.1,2.7,-2.45,"bois",(.30,.18,.17),m,1); boite(-1.3,2.7,-2.7,1.3,2.95,-2.4,"metal",(.44,.36,.42),m,1); boite(-.03,.1,-2.66,.03,2.6,-2.6,"blanc",(.08,.05,.07),m)
+    boite(-3.4,3.45,-4.4,3.4,3.7,-2.5,"brique",(.48,.40,.44),m,1.4)
+    for X in(-3.0,3.0): boite(X-.22,-.4,-4.25,X+.22,3.45,-3.8,"brique",(.46,.38,.42),m,1)
+    for i in range(12): X=-3.3+i*.6; boite(X-.04,3.7,-4.34,X+.04,4.45,-4.26,"metal",(.40,.34,.40),m)
+    boite(-3.4,4.45,-4.38,3.4,4.55,-4.22,"metal",(.50,.42,.48),m); boite(-3.4,3.7,-4.36,3.4,3.78,-4.0,"neige",(.80,.77,.88),m)
+    boite(-.9,3.7,-2.6,.9,5.9,-2.46,"f_lum",(1,.86,.7),m)
+    for X in(-5.6,5.6): boite(X-.62,2.7,-2.62,X+.62,6.6,-2.53,"tissu",(.52,.08,.13),m,1); boite(X-.62,2.7,-2.64,X+.62,2.95,-2.55,"tissu",(.74,.58,.26),m)
+    cone(6,.05,7.5,12.2,"metal",(.36,.30,.36),4.5,0,r1=.03,m=m); [boite(4.5-.8+j*.2,9.0+j*1.1,-.03,4.5+.8-j*.2,9.06+j*1.1,.03,"metal",(.36,.30,.36),m) for j in range(3)]; boite(4.42,12.1,-.08,4.58,12.3,.08,"blanc",(1,.2,.2),m); return m
+def bidons(seed):
+    r=random.Random(seed); m=M()
+    for i in range(3): X,Z=(-.42,.42,.0)[i],(0,.05,.62)[i]; cone(8,.36,0,1.0,"metal",r.choice([(.46,.18,.18),(.28,.32,.34),(.40,.34,.30)]),X,Z,r1=.36,m=m); cone(8,.37,1.0,1.06,"neige",(.78,.75,.87),X,Z,r1=.30,m=m)
+    return m
+for z in(24.,65.):                              # deux enceintes, avec un passage
+    for sg in(-1,1):
+        for i in range(3): P(mur(4.8,[3.4,3.6,3.2],90+i+sg+int(z),False,(.42,.34,.38)),c(z,sg*(5.4+i*4.8)),z,0,2.4,.35,o=2.4)
+        q=M(); boite(-.45,-.5,-.45,.45,4.2,.45,"brique",(.44,.36,.40),q,1.2); boite(-.55,4.2,-.55,.55,4.36,.55,"neige",(.78,.75,.87),q); P(q,c(z,sg*2.75),z,0,.5,.5)
+PRO=[(-11.5,34.),(11.5,45.),(-11.0,55.)]; PRO=[(c(z,dx),z) for dx,z in PRO]
+for i,(X,Z) in enumerate(PRO): P(tour(),X,Z,0,1.3,1.3,o=2.2)
+PROY=[sol(X,Z)+7.35 for X,Z in PRO]             # le projecteur est posé sur le toit du mirador
+CEL=[(-10.3,76.),(10.3,85.),(-10.3,93.)]; CEL=[(c(z,dx),z,1 if dx<0 else -1) for dx,z in CEL]
+for i,(X,Z,sg) in enumerate(CEL): P(baraque(i),X,Z,sg*math.pi/2,2.7,1.85,o=3.2)
+CELP=[(X+sg*2.9,Z) for X,Z,sg in CEL]
+zp4=104.
+for sg in(-1,1):
+    for i in range(3): P(mur(4.8,[3.8,3.6,4.0],120+i+sg,False,(.42,.34,.38)),c(zp4,sg*(6.0+i*4.8)),zp4,0,2.4,.4,ab=sol(c(zp4,sg*4),zp4)-.2)
+    q=M(); boite(-.7,-.6,-.7,.7,5.0,.7,"brique",(.46,.38,.42),q,1.4); boite(-.8,5.0,-.8,.8,5.2,.8,"neige",(.78,.75,.87),q); boite(-.2,5.2,-.2,.2,5.6,.2,"blanc",(1,.36,.26),q); P(q,c(zp4,sg*3.1),zp4,0,.7,.7,ab=sol(c(zp4,0),zp4)-.1)
+QGX,QGZ=c(151,0),151.5; QGY=sol(QGX,147.5); P(quartier(),QGX,QGZ,0,7.6,2.6,o=5,ab=QGY)
+for X in(-3.,3.): bloque(QGX+X,QGZ-4.05,.5)
+for sg in(-1,1):
+    for i in range(2): P(mur(4.8,[3.6,3.4,3.8],140+i+sg,False,(.42,.34,.38)),QGX+sg*(9.9+i*4.8),151.,0,2.4,.4,ab=QGY-.2)
+P(camion(),c(40,9),40,.5,1.1,2.4,o=2.6); P(camion(),c(52,-6),52,1.9,1.1,2.4,o=2.6); P(tente(),c(58,8.5),57.5,-.5,1.5,1.8,o=2.6)
+for z,dx,ry in((31,3.5,.1),(41,-4.5,.2),(49,3.6,-.2),(73,3,.1),(81,-3.2,-.15),(96,3.6,.2)): P(sacs(),c(z,dx),z,ry,1.4,.3,3)
+for z,dx,ry in((117,-6,.1),(117,6,-.1),(126,0,0),(134,-8,.5),(134,8,-.5)): P(sacs(),c(z,dx),z,ry,1.4,.35,3,1.25,o=1.8)   # à hauteur de poitrine : arrête les balles
+for z,dx in((123,-10.5),(124,10.5),(140,-5.5),(140,5.5)):
+    q=M(); q.add(caisse(),mat(-.5,0,0)); q.add(caisse(),mat(.5,0,.05,.1)); q.add(caisse(),mat(0,.95,0,.4)); P(q,c(z,dx),z,.2*dx,1.0,.55,3,1.1,o=1.8)
+for z,dx in((29,-7),(37,6),(47,-9),(70,-7),(79,8),(90,7.5),(100,-6),(112,9),(143,11)): P(bidons(int(z)),c(z,dx),z,z,.75,.7,3)
+for z,dx in((33,8.6),(46,6),(60,-9),(89,-6.6),(115,-11)): P(caisse(),c(z,dx),z,z,v=1)
+for z,dx,ry in((14,4,.4),(18,-4.4,-.3)): P(barbele(),c(z,dx),z,ry,1.1,.2,1)
+for z,dx,ry in((27,5,2.6),(68,-4.4,.6),(88,4.4,3.6),(107,-4.5,1.),(107,4.5,-1.)): P(lampadaire(1),c(z,dx),z,ry,.15,.15)
+feux.append((c(84,.5),84.)); P(fq,*feux[0],0,.55,.55,1,o=.3)
+foret(48); terrain(); ecrit_zone(4); FEUX.append(feux[0])
 CARTE.save(R+"/gfx/carte.png")
 def libre_(x,z): return not any(G[int((z+.4*b)*2),int((x+.4*a)*2)]&1 for a in(-1,0,1) for b in(-1,0,1))
 for n_,l_ in(("Vera",[VERA]),("cloches",[(x,z-1) for x,z in CLO]),("éclats",ECL)): print(n_,[libre_(*q) for q in l_])
 print("fleurs",[libre_(*q) for q in GIV],"Ghost",libre_(*QUAI))
+print("cellules",[libre_(*q) for q in CELP],"QG",libre_(QGX,QGZ-3.3))
 F2=lambda l_,k:"{"+",".join("%.2ff"%q[k] for q in l_)+"}"
 h="// Généré par outils/modeles.py — ne pas modifier\n#pragma once\n"
-h+="static const float FEUX_X[4]=%s,FEUX_Z[4]=%s;\n"%(F2(FEUX,0),F2(FEUX,1))
-h+="#define INDICE_X %.2ff\n#define INDICE_Z %.2ff\nstatic const float PORTES_Z[4]={%.1ff,%.1ff,%.1ff,%.1ff},PORTES_X[4]={32.f,%.2ff,%.2ff,%.2ff};\n"%(xi,zi-1.3,zp,zp1,zp1,zp3,CH[1][146],CH[1][146],c(zp3,0))
+h+="static const float FEUX_X[5]=%s,FEUX_Z[5]=%s;\n"%(F2(FEUX,0),F2(FEUX,1))
+h+="#define INDICE_X %.2ff\n#define INDICE_Z %.2ff\nstatic const float PORTES_Z[5]={%.1ff,%.1ff,%.1ff,%.1ff,%.1ff},PORTES_X[5]={32.f,%.2ff,%.2ff,%.2ff,%.2ff};\n"%(xi,zi-1.3,zp,zp1,zp1,zp3,zp4,CH[1][146],CH[1][146],CH[3][118],c(zp4,0))
 h+="#define VERA_X %.2ff\n#define VERA_Z %.2ff\n#define BOUR_X %.2ff\n#define BOUR_Z %.2ff\n"%(*VERA,*BOURDON)
 h+="static const float CLOX[4]=%s,CLOZ[4]=%s,ECLX[5]=%s,ECLZ[5]=%s;\n"%(F2(CLO,0),F2(CLO,1),F2(ECL,0),F2(ECL,1))
-h+="static const float CHEMINS[4][161]={"+",".join("{"+",".join("%.2ff"%v for v in q)+"}" for q in CH)+"};\n"
+h+="static const float CHEMINS[5][161]={"+",".join("{"+",".join("%.2ff"%v for v in q)+"}" for q in CH)+"};\n"
 h+="static const float TUV[][2]={"+",".join("{%.5ff,%.5ff}"%uv(t,0,0) for t in T)+"};\nenum{"+",".join("T_"+t.upper() for t in T)+"};\n#define TUVL %.5ff\n"%(30.8/256)
 h+="static const float VERX[3]=%s,VERY[3]=%s,VERZ[3]=%s,GIVX[8]=%s,GIVZ[8]=%s;\n#define QUAIX %.2ff\n#define QUAIZ %.2ff\n"%(F2(VER,0),F2(VER,1),F2(VER,2),F2(GIV,0),F2(GIV,1),*QUAI)
+h+="static const float PROX[3]=%s,PROY[3]={%s},PROZ[3]=%s,CELX[3]=%s,CELZ[3]=%s,CELS[3]=%s;\n#define QGX %.2ff\n#define QGY %.2ff\n#define QGZ %.2ff\n"%(F2(PRO,0),",".join("%.2ff"%v for v in PROY),F2(PRO,1),F2(CEL,0),F2(CEL,1),F2(CEL,2),QGX,QGY,QGZ)
 open(R+"/source/genere.h","w").write(h)

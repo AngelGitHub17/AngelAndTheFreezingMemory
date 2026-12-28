@@ -53,5 +53,5 @@ du jeu DS :
 ## 8. À décider par DidiKaria
 - Son vrai nom, et si on l'apprend un jour
 - Son passé : pourquoi se bat-il contre l'armée russe, et pour qui ?
-- La scène de sa rencontre sur le fleuve gelé (`../fleuve.md`) : proposée, à valider
+- La scène de sa rencontre sur le fleuve gelé (`../fleuve.md`) : validée par DidiKaria (28/12/2026)
 - Ce qu'il devient ensuite, puisqu'il n'apparaît pas dans « Angel and The Life Broken »

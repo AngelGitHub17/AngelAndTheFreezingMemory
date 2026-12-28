@@ -4,7 +4,7 @@ Demande de DidiKaria (24/12/2026). Comprise comme sur le jeu DS : **72 à 96 heu
 compteur de la sauvegarde (affiché sur « Continuer »). Objectif de travail : **84 heures**.
 
 ## Où on en est
-**4 zones sur 200** (0.17) : la forêt et le front, l'entrée du village, le souvenir d'été, le fleuve gelé. Durée réelle à mesurer avec le compteur.
+**5 zones sur 200** (0.18) : la forêt et le front, l'entrée du village, le souvenir d'été, le fleuve gelé, la base de l'armée. Durée réelle à mesurer avec le compteur.
 
 ## Le calcul (PROPOSITION)
 
