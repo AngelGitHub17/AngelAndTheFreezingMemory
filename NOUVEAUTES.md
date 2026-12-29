@@ -2,6 +2,13 @@
 
 Une partie « ## X.Y » par version : elle devient le texte de la release.
 
+## 0.19
+- **Nouveau lieu : les faubourgs de Stalingrad.** À la base, entre dans le bâtiment de Morozov : la partie continue.
+- Une tempête qui revient sans cesse : abrite-toi derrière un mur ou près d'un feu. Quatre barils à allumer, et un tramway à remettre en marche.
+- **Nouveau boss : le Blindé.** De face, rien ne l'abîme. Fais-le foncer dans un obstacle !
+- Morozov est maintenant prisonnier, et on peut lui parler.
+- Les anciennes sauvegardes sont gardées.
+
 ## 0.18
 - **Nouveau lieu : la base de l'armée.** Une fois le fleuve terminé, prends la route de la base : la partie continue.
 - Trois projecteurs à éviter ou à éteindre avec Ghost, et les habitants de Tikhaïa à libérer.

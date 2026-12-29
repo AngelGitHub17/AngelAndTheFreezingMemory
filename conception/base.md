@@ -14,7 +14,7 @@
      Silence gardé : c'est lui qui apprend tout à Elior, qui ne se bat plus pendant 20 secondes.
 4. **Le bureau.** Le coffre est vide : le document est parti pour Stalingrad.
 
-## À décider par DidiKaria
-- Que devient Morozov ? Dans la démo, il est à genoux, vivant, et rien n'est dit de plus.
-- Pour qui travaille-t-il ?
-- Le document parti à Stalingrad : est-ce bien la suite ?
+## Décidé par DidiKaria (29/12/2026)
+- Morozov est fait **prisonnier**. Dans le jeu, ce sont les habitants libérés qui le gardent (proposition).
+- Il travaille pour **l'armée**.
+- Le document est parti pour Stalingrad : c'est la suite (`faubourgs.md`).

@@ -27,6 +27,6 @@
 3. **Le menteur :** il répète les promesses faites autrefois à Angel. Avec la vérité dite, Elior lui répond.
    Avec le silence gardé, c'est Morozov qui apprend tout à Elior, en plein combat.
 
-## 6. À décider par DidiKaria
-- Que devient-il après sa défaite : mort, prisonnier, en fuite ?
-- Travaille-t-il pour lui-même, pour l'armée, ou pour quelqu'un d'autre ?
+## 6. Décidé par DidiKaria (29/12/2026)
+- Après sa défaite, il est **prisonnier**.
+- Il travaille pour **l'armée**.

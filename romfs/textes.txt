@@ -270,14 +270,64 @@ Elior|1|On en reparlera. Mais pas devant lui.
 |0|Morozov met un genou à terre. Son sabre glisse dans la neige.
 Morozov|2|J'ai fait ce qu'il fallait. Tu le comprendras.
 Angel|0|Non.
+|0|Des habitants arrivent avec une corde. Morozov est leur prisonnier.
 Elior|0|Viens, Angel. Le document doit être à l'intérieur.
 [base_fin_tait]
 |0|Morozov met un genou à terre. Son sabre glisse dans la neige.
 Morozov|2|Tu vois ? Toi aussi, tu mens pour protéger les gens.
 Angel|2|...
+|0|Des habitants arrivent avec une corde. Morozov est leur prisonnier.
 Elior|2|Le document. On entre, on le prend, et après on parle.
 [bureau]
 |0|Le bureau est vide. Un coffre est ouvert. Il n'y a plus rien dedans.
 Ghost|0|Un ordre de transport. Parti hier soir, sous escorte.
 Angel|0|Pour où ?
 Ghost|0|Stalingrad.
+[prisonnier]
+|0|Deux habitants lui ont lié les mains. Ils ne le quittent pas des yeux.
+Morozov|0|J'ai obéi à l'armée. Toute ma vie. Comme toi.
+Angel|0|Plus maintenant.
+Morozov|0|L'armée veut ce document. Elle enverra quelqu'un d'autre que moi.
+|0|« Lui, il reste avec nous. Il répondra devant tout le village. »
+[trajet]
+|0|Un camion pris à la base. Deux heures de route, sans phares.
+|0|Au bout, une ville qui n'a plus de toits.
+[faubourgs]
+|0|Stalingrad. Les faubourgs.
+Ghost|0|Les traces du convoi vont tout droit. Il est passé cette nuit.
+Elior|2|Il n'y a personne. Pas une voix.
+[froid]
+|0|Le vent descend la rue d'un seul coup. Il coupe le souffle.
+Ghost|0|Quand il se lève, mettez-vous derrière quelque chose. Ou près d'un feu.
+Angel|0|Il reste des barils. On peut les allumer.
+[feu_dit]
+|0|Le baril prend feu. Ils tendent les mains tous les trois.
+Elior|1|Tu as bien fait de me le dire, pour le plan. Je l'aurais su par lui, sinon.
+Angel|3|Je sais.
+Elior|3|Ne prends pas l'habitude d'avoir raison.
+[feu_tait]
+|0|Le baril prend feu. Personne ne parle pendant un moment.
+Elior|2|Je voulais l'entendre de toi. Pas de Morozov.
+Angel|2|J'avais peur que tu partes.
+Elior|1|Je suis encore là. Mais la prochaine fois, dis-le-moi d'abord.
+[tram]
+|0|Un tramway barre la rue. Trois lampes sur le toit, une seule est verte.
+Angel|0|Il attend le courant. Il faut les trois lampes vertes.
+Ghost|0|Je vois trois armoires électriques autour de la place.
+[levier]
+|0|Une lampe change de couleur. Mais le bruit a porté loin.
+Ghost|0|Des soldats. Derrière nous.
+[tram_part]
+|0|Une cloche sonne. Le tramway vide s'en va tout seul sur ses rails.
+Elior|2|...Je n'aime pas cette ville.
+[blinde]
+|0|Le sol tremble. Une autochenille sort de la neige, une lame à l'avant.
+Ghost|0|L'escorte du convoi. Mes balles ne passeront pas, pas de face.
+Angel|1|Alors on le laisse foncer. Dans un mur.
+[blinde_fin]
+|0|Le moteur s'arrête. Il ne reste que le bruit du vent.
+Elior|0|Le camion du convoi. Là, au fond de la place.
+[convoi]
+|0|Le camion est vide. Dans la caisse, un reçu signé ce matin.
+Ghost|0|« Remis à l'usine, atelier quatre. » Ils l'ont déjà livré.
+Angel|1|Alors on va à l'usine.

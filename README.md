@@ -4,7 +4,7 @@ Jeu **Nintendo 3DS** (homebrew) en vraie 3D : aventure, combats et énigmes dans
 Guerre froide, aux portes de Stalingrad. Histoire et personnages imaginés par **DidiKaria** (NounoursCorp),
 dans le même univers que [Angel and The Life Broken](https://github.com/AngelGitHub17/AngelAndTheLifeBroken).
 
-> Projet en cours de développement — **démo 0.18**, textes provisoires.
+> Projet en cours de développement — **démo 0.19**, textes provisoires.
 
 ![Captures de la démo](conception/apercu.png)
 
@@ -57,7 +57,7 @@ GitHub s'en charge (`.github/workflows/publier.yml`) :
 - Sans changement de `VERSION`, GitHub vérifie seulement que le jeu se compile.
 - Les joueurs reçoivent toujours le jeu complet : `maj_natives` est à `false` dans `paquet.json`, car sur la vraie 3DS une petite mise à jour s'installe mais l'ancien jeu se lance encore.
 - Avec `maj_natives` à `true`, ils reçoivent une petite mise à jour (`-maj.cia`). Si elle dépasse la moitié du jeu, le jeu complet est publié à la place.
-  Pour le demander exprès : `COMPLET:=0.18` dans le `Makefile` (le même numéro que `VERSION`).
+  Pour le demander exprès : `COMPLET:=0.19` dans le `Makefile` (le même numéro que `VERSION`).
 - Un envoi a échoué ? *Actions > Publier le jeu > Run workflow* le relance.
 - Ne jamais supprimer le `base-X.Y.json` joint à une release : il sert à calculer les mises à jour suivantes.
 - Ne jamais changer `UniqueId` dans `cia/jeu.rsf`.

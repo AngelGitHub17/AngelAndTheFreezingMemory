@@ -108,3 +108,6 @@ def cl(n,d,v): # cloche : partiels inharmoniques
 for i,n in enumerate((69,72,76,81)): sfx("s_cl%d"%i,cl(n,1.5,1),.75)
 sfx("s_bourdon",cl(45,3.2,1),.9)
 t=T_(.8); sfx("s_rate",sum(np.sin(2*np.pi*f(n)*t)*np.exp(-np.maximum(0,t-i*.2)*5)*(t>i*.2) for i,n in enumerate((52,46))),.6)
+# rafale de vent : bruit filtré qui monte puis retombe
+t=T_(3.0); r_=np.random.RandomState(12).randn(len(t)); k_=np.ones(26)/26; b_=np.convolve(np.convolve(r_,k_,"same"),k_,"same"); b_/=abs(b_).max()
+sfx("s_vent",b_*np.sin(np.pi*t/3.0)**1.2*(.75+.25*np.sin(2*np.pi*.9*t)),.8)
