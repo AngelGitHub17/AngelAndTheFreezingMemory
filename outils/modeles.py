@@ -416,6 +416,23 @@ for X in(-1.1,0,1.1): boite(X-.20,2.72,-1.30,X+.20,3.12,-1.12,"metal",(.20,.17,.
 MOD["tram"]=g.contour(.024)
 g=M(); boite(-.42,0,-.24,.42,1.55,.24,"metal",(.34,.40,.42),g,.8); boite(-.46,1.55,-.28,.46,1.62,.28,"neige",(.80,.77,.88),g); boite(-.32,.25,.24,.32,1.40,.27,"metal",(.46,.52,.54),g); m_=M(); m_.quad((-.16,1.0,.275),(.16,1.0,.275),(0,1.32,.275),(0,1.32,.275),"blanc",(1,.80,.20)); g.add(m_); MOD["armoire"]=g.contour(.016)
 g=M(); boite(-.05,-.05,0,.05,.05,.34,"metal",(.30,.26,.30),g); boite(-.09,-.09,.30,.09,.09,.46,"blanc",(.95,.20,.18),g); MOD["manette"]=g.contour(.010)
+# --- l'usine (PROPOSITION) : presse, cuve de métal en fusion, et le Colosse
+FO=(1,.46,.12); g=M(); boite(-1.38,0,-1.0,1.38,.85,1.0,"metal",(.46,.40,.42),g,1); boite(-1.40,.0,-1.02,1.40,.16,1.02,"metal",(.24,.20,.22),g,1); boite(-.24,.85,-.24,.24,5.2,.24,"metal",(.62,.56,.58),g,.8)
+for i in range(5): X=-1.12+i*.56; g.quad((X-.14,.26,-1.02),(X-.26,.62,-1.02),(X+.02,.62,-1.02),(X+.14,.26,-1.02),"blanc",(.95,.72,.16))
+MOD["presse"]=g.contour(.024)
+g=M(); loft([(0,.70,.70,0,0),(.35,.95,.95,0,0),(1.35,1.10,1.10,0,0),(1.5,1.18,1.18,0,0)],.5,"metal",(.34,.27,.28),m=g); loft([(1.50,1.02,1.02,0,0),(1.53,1.0,1.0,0,0)],.5,"blanc",FO,m=g)
+for sg in(-1,1): boite(sg*1.14-.09,.9,-.12,sg*1.14+.09,3.4,.12,"metal",(.26,.21,.23),g,.6)
+boite(-1.25,3.3,-.14,1.25,3.52,.14,"metal",(.30,.25,.27),g,1); boite(-.06,3.5,-.06,.06,5.0,.06,"metal",(.40,.35,.38),g,.5); MOD["cuve"]=g.contour(.024)
+KF,KG=(.36,.31,.34),(.52,.44,.42); g=M(); loft([(-.04,.20,.15,0,0),(.12,.27,.19,0,0),(.44,.31,.21,0,0),(.58,.20,.15,0,0)],.45,"metal",KF,m=g); boite(-.15,.10,.17,.15,.36,.215,"blanc",FO,g)
+for i in range(4): boite(-.15+i*.09,.09,.21,-.12+i*.09,.37,.235,"metal",(.18,.15,.17),g)
+for sg in(-1,1): boite(sg*.30-.10,.44,-.13,sg*.30+.10,.62,.13,"metal",KG,g,.5); boite(sg*.12-.04,.4,-.27,sg*.12+.04,.92,-.19,"metal",(.24,.20,.22),g,.5)
+boite(-.27,.02,-.16,.27,.07,.20,"blanc",(.62,.12,.16),g); MOD["k_torse"]=g.contour(.013)
+g=M(); loft([(-.02,.10,.09,0,.02),(.03,.145,.13,0,.03),(.15,.13,.12,0,.03),(.20,.07,.07,0,.03)],.45,"metal",KG,m=g); boite(-.09,.06,.145,.09,.10,.172,"blanc",(1,.78,.26),g); MOD["k_tete"]=g.contour(.011)
+g=M(); boite(-.075,-.30,-.075,.075,.07,.075,"metal",KF,g,.4); MOD["k_bras"]=g.contour(.011)
+g=M(); loft([(-.52,.13,.13,0,.01),(-.44,.155,.155,0,.01),(-.24,.145,.145,0,.01),(-.20,.09,.09,0,0),(.03,.075,.075,0,0)],.5,"metal",KG,m=g); boite(-.15,-.36,-.145,.15,-.31,.165,"blanc",(.62,.12,.16),g); MOD["k_avant"]=g.contour(.012)
+g=M(); boite(-.09,-.46,-.09,.09,.05,.09,"metal",KF,g,.4); MOD["k_cuisse"]=g.contour(.011)
+g=M(); loft([(-.47,.15,.20,0,.04),(-.38,.145,.18,0,.03),(-.33,.10,.11,0,0),(-.04,.115,.12,0,0),(.05,.08,.08,0,0)],.5,"metal",KG,m=g); MOD["k_tibia"]=g.contour(.012)
+g=M(); boite(-.19,-.17,-.14,.19,.03,.15,"metal",(.26,.22,.25),g,.5); MOD["k_pan"]=g.contour(.011)
 # --- commandant Morozov : celui qui a menti à Angel
 GR=(.17,.15,.20)
 t=loft([(-.06,.185,.125,0,0),(.12,.170,.115,0,0),(.38,.232,.140,0,0),(.52,.21,.118,0,0),(.58,.09,.08,0,0)],.42,"tissu",GR)
@@ -542,10 +559,11 @@ def cx(z):
     if ZO==1: return 32+5*math.sin(z/25)
     if ZO==3: return 32+3*math.sin(z/24)
     if ZO==4: return 32+3*math.sin(z/23)
+    if ZO==6: return 32.
     if ZO==5: return 32+4*math.sin(z/22)*min(1,max(0,(96-z)/16))
     return 32+9*math.sin(z/20)*(1 if z<92 else max(0,1-(z-92)/14))
 def larg(z):
-    P=[(0,3),(8,6),(18,9),(60,9),(70,7.5),(76,8),(84,13),(108,13),(111,9),(118,15),(148,15),(155,7),(160,4)] if ZO==5 else [(0,3),(9,6),(20,7),(28,15),(58,15),(65,10),(71,13),(97,13),(104,9),(112,15),(147,15),(153,9),(160,4)] if ZO==4 else [(0,3),(10,7),(24,8),(33,14),(38,19),(98,19),(104,11),(114,8),(119,7),(126,13),(145,13),(152,6),(160,3)] if ZO==3 else [(0,3),(8,6),(30,7),(44,14),(72,14),(80,7),(92,15),(124,15),(133,7),(144,5),(150,5),(160,3)] if ZO==1 else [(0,2),(6,7),(16,9),(24,5),(42,5),(50,11),(68,12),(76,4.5),(84,5),(91,12),(106,12),(112,5),(116,6),(124,14),(148,14),(154,6),(160,2)]
+    P=[(0,5),(8,9),(10,11),(48,11),(52,10),(55,13),(108,13),(110,14),(150,14),(154,11),(160,8)] if ZO==6 else [(0,3),(8,6),(18,9),(60,9),(70,7.5),(76,8),(84,13),(108,13),(111,9),(118,15),(148,15),(155,7),(160,4)] if ZO==5 else [(0,3),(9,6),(20,7),(28,15),(58,15),(65,10),(71,13),(97,13),(104,9),(112,15),(147,15),(153,9),(160,4)] if ZO==4 else [(0,3),(10,7),(24,8),(33,14),(38,19),(98,19),(104,11),(114,8),(119,7),(126,13),(145,13),(152,6),(160,3)] if ZO==3 else [(0,3),(8,6),(30,7),(44,14),(72,14),(80,7),(92,15),(124,15),(133,7),(144,5),(150,5),(160,3)] if ZO==1 else [(0,2),(6,7),(16,9),(24,5),(42,5),(50,11),(68,12),(76,4.5),(84,5),(91,12),(106,12),(112,5),(116,6),(124,14),(148,14),(154,6),(160,2)]
     for (a,u),(b,v) in zip(P,P[1:]):
         if z<=b: k=(z-a)/(b-a); k=k*k*(3-2*k); return u+(v-u)*k
     return 2
@@ -568,6 +586,7 @@ def haut(x,z):
         k=min(1,max(0,(dist(x,z)+.3)/6)); k=k*k*(3-2*k); b=.55*no(x,z)+1.25; f=0
         for a0,a1,b0,b1 in((30,36,100,106),(120,124,146,150)): f=max(f,min(1,max(0,(z-a0)/(a1-a0)),max(0,(b1-z)/(b1-b0))))
         f=f*f*(3-2*f); return b*(1-f)+.25*f+(3.4-1.6*f)*k+(.9+1.4*f)*k*no(x*1.7+9,z*1.7+5)
+    if ZO==6: return .15
     if ZO==5: return .30*no(x,z)+.5*min(1,max(0,dist(x,z)/5))
     k=min(1,max(0,(dist(x,z)+.5)/7)); return .55*no(x,z)+3.6*k*k*(3-2*k)+.9*k*no(x+9,z+5)
 def debut():
@@ -725,9 +744,10 @@ def terrain():
                   D=(x-a)**2+(z-b)**2
                   if D<(rr*1.5)**2: o*=.62+.38*math.sqrt(D)/(rr*1.5)
               k=max(.4,o); q_=abs(x-cx(z))+1.1*(no(x*3,z*3)-.5); q_=min(1,max(0,(q_-1.3)/2.2)) if ZO==0 and z<118 else .35+.65*no(x*2,z*2); b=tuple(u+(v-u)*q_ for u,v in zip((.47,.41,.50),(.60,.57,.68)))
+              if ZO==6: b=tuple(u*(.82+.36*no(x*2,z*2)) for u in(.40,.32,.33))
               if gl_: b=(.13,.19,.32) if mi_ else tuple(u*(.92+.16*no(x*2,z*2)) for u in(.50,.56,.72))
               return tuple(v*k for v in b)
-          cs=[cv(*w) for w in q]; te="fissure" if gl_ and mi_ else "glace_f" if gl_ else "piste" if pi else "neige"; us=[uv(te,0,0),uv(te,1,0),uv(te,1,1),uv(te,0,1)]
+          cs=[cv(*w) for w in q]; te="metal" if ZO==6 else "fissure" if gl_ and mi_ else "glace_f" if gl_ else "piste" if pi else "neige"; us=[uv(te,0,0),uv(te,1,0),uv(te,1,1),uv(te,0,1)]
           S=stat[min(L//16-1,j*2//16)][i*2//16]
           nn=[np.array([-(haut(a+.5,b)-haut(a-.5,b)),1,-(haut(a,b+.5)-haut(a,b-.5))]) for a,b in q]; nn=[n/np.linalg.norm(n) for n in nn]
           for tr in((0,1,2),(0,2,3)): S.t.append(["sol",[pp[k] for k in tr],[us[k] for k in tr],[nn[k] for k in tr],[cs[k] for k in tr]])
@@ -754,7 +774,7 @@ with open(R+"/romfs/modeles.bin","wb") as f:
     for n,d,k in tab: f.write(struct.pack("<16sII",n.encode(),d,k))
     f.write(buf)
 print("modèles",nv)
-CARTE=Image.new("RGBA",(768,320)); CH=[]
+CARTE=Image.new("RGBA",(896,320)); CH=[]
 def en_ete(stat):   # même décor, avant la guerre : la neige devient herbe, toits et feuillages
     N=lambda u,t:(u[0]-T["neige"][0]/256+T[t][0]/256,u[1]+T["neige"][1]/256-T[t][1]/256)
     dans=lambda u:T["neige"][0]<=u[0]*256<T["neige"][0]+32 and T["neige"][1]<=(1-u[1])*256<T["neige"][1]+32
@@ -1025,21 +1045,96 @@ CONV=(32+3.,151.); P(camion(),*CONV,math.pi+.35,1.1,2.4,o=2.8); P(caisse(),CONV[
 for z,dx,ry,al in((14,5.4,2.6,0),(41,6.8,3.6,1),(58,-7.4,.5,0),(83,-9,1.,1),(104,7.5,3.4,0),(119,-13,1.2,1),(146,12.5,4.,1)): P(lampadaire(al),c(z,dx),z,ry,.15,.15)
 feux.append((c(94,1.6),94.)); P(fq,*feux[0],0,.55,.55,1,o=.3)
 terrain(); ecrit_zone(5); FEUX.append(feux[0])
+# ================================================================ zone 6 : l'usine de Stalingrad (PROPOSITION)
+ZO=6; debut(); A6=.12; BR=(.42,.30,.29)
+def paroi(seed,l=6.9,h=8.4):                     # mur d'usine : briques, puis hautes fenêtres
+    r=random.Random(seed); m=M(); n=3; w=l/n
+    for i in range(n):
+        X=-l/2+i*w; boite(X,-.3,-.3,X+w,3.0,.3,"brique",BR,m,1.6); f="f_lum" if r.random()<.3 else "fenetre"; boite(X,3.0,-.3,X+w,5.4,.3,"brique",BR,m,0,{"av":f}); boite(X,5.4,-.3,X+w,h-r.choice([0,0,.9,1.8]),.3,"brique",BR,m,1.6)
+    boite(-l/2-.18,-.3,-.45,-l/2+.18,h,.55,"brique",tuple(v*1.2 for v in BR),m,1.4)
+    for j in range(2): y=.7+j*.5; boite(-l/2,y,.42,l/2,y+.16,.58,"metal",(.50,.24,.18) if j else (.34,.32,.36),m,1.4)
+    return m
+def ferme(l):                                    # charpente au-dessus de la salle
+    m=M(); boite(-l,7.9,-.13,l,8.15,.13,"metal",(.24,.19,.22),m,2); boite(-l,6.9,-.10,l,7.05,.10,"metal",(.24,.19,.22),m,2); n=8
+    for i in range(n): a=-l+i*2*l/n; b=a+l/n; m.quad((a-.08,6.95,0),(a+.08,6.95,0),(b+.08,8.0,0),(b-.08,8.0,0),"metal",(.27,.22,.25)); m.quad((b+.08,8.0,.02),(b-.08,8.0,.02),(b+l/n-.08,6.95,.02),(b+l/n+.08,6.95,.02),"metal",(.27,.22,.25))
+    for sg in(-1,1): boite(sg*l*.45-.35,6.35,-.2,sg*l*.45+.35,6.5,.2,"metal",(.30,.26,.28),m); boite(sg*l*.45-.28,6.28,-.14,sg*l*.45+.28,6.36,.14,"blanc",(1,.74,.42),m); boite(sg*l*.45-.03,6.5,-.03,sg*l*.45+.03,6.95,.03,"metal",(.30,.26,.28),m)
+    return m
+def machine(w,seed):
+    r=random.Random(seed); m=M(); boite(-w/2,-.3,-.95,w/2,3.3,.95,"metal",(.34,.36,.38),m,1.2); boite(-w/2-.05,3.3,-1.0,w/2+.05,3.5,1.0,"metal",(.24,.24,.27),m,1.2); boite(-w/2-.02,1.7,-.98,w/2+.02,1.86,.98,"blanc",(.72,.50,.14),m)
+    n=max(1,int(w/1.1))
+    for i in range(n):
+        X=-w/2+(i+.5)*w/n; k=r.randrange(3)
+        if k==0: boite(X-.28,2.1,-1.02,X+.28,2.7,-.94,"blanc",(.95,.40,.14),m); boite(X-.32,2.36,-1.05,X+.32,2.44,-1.0,"metal",(.2,.17,.2),m)
+        elif k==1: c_=M(); cone(8,.26,-.05,.05,"metal",(.66,.60,.52),r1=.26,m=c_); m.add(c_,mat(X,1.05,-1.0,0,1,rx=math.pi/2)); boite(X-.02,1.05,-1.08,X+.02,1.28,-1.05,"blanc",(.8,.1,.1),m)
+        else: boite(X-.22,.5,-1.02,X+.22,1.4,-.94,"metal",(.24,.25,.28),m)
+    return m
+def tapis(l):
+    m=M(); boite(-1.25,-.02,-l/2,1.25,.10,l/2,"blanc",(.11,.09,.11),m)
+    for sg in(-1,1): boite(sg*1.32-.08,-.02,-l/2,sg*1.32+.08,.17,l/2,"metal",(.54,.40,.16),m,1)
+    return m
+def rigole(l):                                   # canal, le long de z
+    m=M(); boite(-.40,-.02,-l/2,.40,.05,l/2,"blanc",(.10,.06,.07),m)
+    for sg in(-1,1): boite(sg*.47-.08,-.02,-l/2,sg*.47+.08,.13,l/2,"brique",(.46,.36,.34),m,1)
+    return m
+z=3.; k=0
+while z<158:
+    for sg in(-1,1): P(paroi(600+k*2+(sg>0)),32+sg*(max(larg(z-3),larg(z),larg(z+3))+.9),z,-sg*math.pi/2,3.45,.45,ab=A6,o=2.4)
+    if k%2: pose(ferme(larg(z)+1.2),32,z,0,1,ab=0)
+    z+=6.9; k+=1
+for i in range(4): P(paroi(660+i),32-10.4+i*6.9,157.2,math.pi,3.45,.45,ab=A6)
+RAN=[22.,33.,44.]; POR=[-5.,0.,5.]
+for i,zz in enumerate(RAN):                      # trois rangées de presses, trois passages chacune
+    for dx,w in((-2.5,2.1),(2.5,2.1),(-9.2,5.5),(9.2,5.5)): P(machine(w,700+i*5+int(dx)),32+dx,zz,0,w/2,.95,ab=A6,o=1.6)
+    for dx in POR:
+        q=M(); boite(-1.6,4.3,-1.1,1.6,5.2,1.1,"metal",(.30,.25,.28),q,1.4); boite(-1.62,4.3,-1.12,1.62,4.46,1.12,"blanc",(.72,.50,.14),q); [boite(sg*1.5-.10,3.4,-.9,sg*1.5+.10,4.4,.9,"metal",(.30,.25,.28),q) for sg in(-1,1)]; pose(q,32+dx,zz,0,1,ab=A6)
+        pose(tapis(4.8),32+dx,zz-3.8,0,1,ab=.15); q=M(); boite(-1.4,-.02,-1.0,1.4,.06,1.0,"metal",(.22,.18,.20),q,1); pose(q,32+dx,zz,0,1,ab=.15)
+for z,dx in((14,-8),(16,8.5),(27,8),(28,-8.6),(39,-8.4),(38,8.8),(50,-8)): P(caisse(),32+dx,z,z,v=1); P(caisse(),32+dx+.9,z+.7,z*2,v=1)
+# la fonderie : le canal se divise trois fois
+SEG=[[(0,60),(0,68)],[(0,68),(-7,68),(-7,76)],[(0,68),(7,68),(7,76)],[(-7,76),(-11,76),(-11,86)],[(-7,76),(-3,76),(-3,82)],[(7,76),(3,76),(3,88),(0,88),(0,97)],[(7,76),(11,76),(11,86)]]
+for L_ in SEG:
+    for (a,b),(a1,b1) in zip(L_,L_[1:]):
+        d_=abs(a1-a)+abs(b1-b); pose(rigole(d_+.3),32+(a+a1)/2,(b+b1)/2,math.pi/2 if b==b1 else 0,1,ab=.15)
+def bac(ok):
+    m=M(); boite(-1.0,-.02,-.8,1.0,.10,.8,"blanc",(.12,.08,.09),m)
+    for a,b,c_,d_ in((-1.1,-.9,1.1,-.75),(-1.1,.75,1.1,.9),(-1.1,-.75,-.95,.75),(.95,-.75,1.1,.75)): boite(a,-.02,b,c_,.42,d_,"brique" if not ok else "metal",(.46,.36,.34) if not ok else (.72,.60,.30),m,1)
+    return m
+for a,b in((-11,86.9),(11,86.9),(-3,82.9)): P(bac(False),32+a,b,0,1.0,.8,1,ab=.15)
+P(bac(True),32,97.9,0,1.1,.9,1,ab=.15,s=1.15)
+q=M(); loft([(0,1.5,1.3,0,0),(2.6,1.35,1.2,0,0),(3.4,.8,.7,0,0),(7.5,.6,.55,0,0)],.5,"brique",(.44,.30,.28),m=q); boite(-.55,.0,1.15,.55,1.2,1.42,"metal",(.24,.19,.21),q); boite(-.38,.05,1.40,.38,.95,1.46,"blanc",FO,q); P(q,32,58.4,0,1.45,1.25,ab=A6,o=2.4)
+VAN=[(2.3,66.6),(-9.2,74.4),(9.2,74.4),(-2.6,61.4)]; VAN=[(32+a,b) for a,b in VAN]      # trois vannes, puis la commande de coulée
+for X,Z in VAN: bloque(X,Z,.5,1)
+for z,dx,w,ry in((64,-10.6,3,.0),(70,11.2,2.6,.3),(84,-6.8,2.4,0),(91,8.6,3.2,.1),(94,-8.4,3.4,-.1)): P(machine(w,int(z)),32+dx,z,ry,w/2,.95,ab=A6,o=1.6)
+for z,dx in((79,0),(92,4.8),(99,-10),(100,9)): P(caisse(),32+dx,z,z,v=1)
+zp6=104.
+for sg in(-1,1):
+    for i in range(3): P(mur(4.8,[6.4,6.6],180+i+sg,False,BR),32+sg*(5.2+i*4.8),zp6,0,2.4,.4,ab=A6)
+# l'atelier quatre
+LCU=[(-12.2,118.),(12.2,128.),(-12.2,139.)]; CUV=[(32+(8. if a>0 else -8.),b) for a,b in LCU]; LCU=[(32+a,b) for a,b in LCU]
+for X,Z in LCU: bloque(X,Z,.5,1)
+for X,Z in CUV: q=M(); loft([(0,3.05,3.05,0,0),(.03,3.0,3.0,0,0)],.5,"metal",(.26,.17,.17),m=q); pose(q,X,Z,0,1,ab=.15)
+for z,dx,w in((112,8,3.),(150,-10,3.4),(149,10.5,3.)): P(machine(w,int(z)),32+dx,z,0,w/2,.95,ab=A6,o=1.6)
+for z,dx in((123,11.5),(133,-12),(145,11.8),(115,3)): P(caisse(),32+dx,z,z,v=1)
+BUR=(32+2.4,152.4); q=M(); boite(-1.1,.72,-.45,1.1,.82,.45,"bois",(.46,.30,.24),q,1); [boite(a-.06,0,b-.06,a+.06,.72,b+.06,"bois",(.36,.23,.19),q) for a in(-1,1) for b in(-.35,.35)]; boite(-.5,.82,-.2,.0,.86,.2,"blanc",(.92,.86,.74),q); boite(.4,.82,-.1,.56,1.12,.06,"blanc",(1,.80,.45),q); P(q,*BUR,0,1.15,.5,1,ab=.15)
+q=M(); boite(-.55,0,-.45,.55,1.35,.45,"metal",(.28,.31,.34),q,.8); P(q,BUR[0]+2.6,153.2,.3,.55,.45,1,ab=.15)
+feux.append((32-5.5,53.)); P(fq,*feux[0],0,.55,.55,1,o=.3)
+terrain(); ecrit_zone(6); FEUX.append(feux[0])
 CARTE.save(R+"/gfx/carte.png")
 def libre_(x,z): return not any(G[int((z+.4*b)*2),int((x+.4*a)*2)]&1 for a in(-1,0,1) for b in(-1,0,1))
 for n_,l_ in(("Vera",[VERA]),("cloches",[(x,z-1) for x,z in CLO]),("éclats",ECL)): print(n_,[libre_(*q) for q in l_])
 print("fleurs",[libre_(*q) for q in GIV],"Ghost",libre_(*QUAI))
 print("barils",[libre_(q[0],q[1]-1.1) for q in FUT],"leviers",[libre_(q[0],q[1]-1.0) for q in LEV],"convoi",libre_(CONV[0]-1.6,CONV[1]-3.2))
+print("vannes",[libre_(q[0],q[1]-1.0) for q in VAN],"cuves",[libre_(q[0]+(1 if q[0]<32 else -1),q[1]) for q in LCU],"bureau",libre_(BUR[0],BUR[1]-1.3))
 print("cellules",[libre_(*q) for q in CELP],"QG",libre_(QGX,QGZ-3.3))
 F2=lambda l_,k:"{"+",".join("%.2ff"%q[k] for q in l_)+"}"
 h="// Généré par outils/modeles.py — ne pas modifier\n#pragma once\n"
-h+="static const float FEUX_X[6]=%s,FEUX_Z[6]=%s;\n"%(F2(FEUX,0),F2(FEUX,1))
-h+="#define INDICE_X %.2ff\n#define INDICE_Z %.2ff\nstatic const float PORTES_Z[6]={%.1ff,%.1ff,%.1ff,%.1ff,%.1ff,107.f},PORTES_X[6]={32.f,%.2ff,%.2ff,%.2ff,%.2ff,32.f};\n"%(xi,zi-1.3,zp,zp1,zp1,zp3,zp4,CH[1][146],CH[1][146],CH[3][118],c(zp4,0))
+h+="static const float FEUX_X[7]=%s,FEUX_Z[7]=%s;\n"%(F2(FEUX,0),F2(FEUX,1))
+h+="#define INDICE_X %.2ff\n#define INDICE_Z %.2ff\nstatic const float PORTES_Z[7]={%.1ff,%.1ff,%.1ff,%.1ff,%.1ff,107.f,104.f},PORTES_X[7]={32.f,%.2ff,%.2ff,%.2ff,%.2ff,32.f,32.f};\n"%(xi,zi-1.3,zp,zp1,zp1,zp3,zp4,CH[1][146],CH[1][146],CH[3][118],c(zp4,0))
 h+="#define VERA_X %.2ff\n#define VERA_Z %.2ff\n#define BOUR_X %.2ff\n#define BOUR_Z %.2ff\n"%(*VERA,*BOURDON)
 h+="static const float CLOX[4]=%s,CLOZ[4]=%s,ECLX[5]=%s,ECLZ[5]=%s;\n"%(F2(CLO,0),F2(CLO,1),F2(ECL,0),F2(ECL,1))
-h+="static const float CHEMINS[6][161]={"+",".join("{"+",".join("%.2ff"%v for v in q)+"}" for q in CH)+"};\n"
+h+="static const float CHEMINS[7][161]={"+",".join("{"+",".join("%.2ff"%v for v in q)+"}" for q in CH)+"};\n"
 h+="static const float TUV[][2]={"+",".join("{%.5ff,%.5ff}"%uv(t,0,0) for t in T)+"};\nenum{"+",".join("T_"+t.upper() for t in T)+"};\n#define TUVL %.5ff\n"%(30.8/256)
 h+="static const float VERX[3]=%s,VERY[3]=%s,VERZ[3]=%s,GIVX[8]=%s,GIVZ[8]=%s;\n#define QUAIX %.2ff\n#define QUAIZ %.2ff\n"%(F2(VER,0),F2(VER,1),F2(VER,2),F2(GIV,0),F2(GIV,1),*QUAI)
 h+="static const float PROX[3]=%s,PROY[3]={%s},PROZ[3]=%s,CELX[3]=%s,CELZ[3]=%s,CELS[3]=%s;\n#define QGX %.2ff\n#define QGY %.2ff\n#define QGZ %.2ff\n"%(F2(PRO,0),",".join("%.2ff"%v for v in PROY),F2(PRO,1),F2(CEL,0),F2(CEL,1),F2(CEL,2),QGX,QGY,QGZ)
 h+="static const float FUTX[4]=%s,FUTZ[4]=%s,LEVX[3]=%s,LEVZ[3]=%s,PILX[5]=%s,PILZ[5]=%s;\n#define CONX %.2ff\n#define CONZ %.2ff\n"%(F2(FUT,0),F2(FUT,1),F2(LEV,0),F2(LEV,1),F2(PIL,0),F2(PIL,1),CONV[0]-1.6,CONV[1]-3.2)
+h+="static const float VANX[4]=%s,VANZ[4]=%s,LCUX[3]=%s,LCUZ[3]=%s,CUVX[3]=%s,CUVZ[3]=%s;\n#define BURX %.2ff\n#define BURZ %.2ff\n"%(F2(VAN,0),F2(VAN,1),F2(LCU,0),F2(LCU,1),F2(CUV,0),F2(CUV,1),*BUR)
 open(R+"/source/genere.h","w").write(h)

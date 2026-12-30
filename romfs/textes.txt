@@ -331,3 +331,45 @@ Elior|0|Le camion du convoi. Là, au fond de la place.
 |0|Le camion est vide. Dans la caisse, un reçu signé ce matin.
 Ghost|0|« Remis à l'usine, atelier quatre. » Ils l'ont déjà livré.
 Angel|1|Alors on va à l'usine.
+[trajet2]
+|0|L'usine est la seule chose qui fume encore dans la ville.
+|0|Elle n'a pas arrêté une seule nuit depuis le début de la guerre.
+[usine]
+|0|L'usine de Stalingrad. Il fait chaud, d'un seul coup.
+Elior|0|Qui fait tourner tout ça ? Je ne vois que des soldats.
+Ghost|0|L'atelier quatre est tout au fond.
+[presses]
+|0|Des presses s'abattent en rythme. Le sol devient rouge juste avant.
+Angel|0|On attend qu'elle remonte, et on passe. Pas l'inverse.
+Elior|3|Merci. J'avais un doute.
+[fonderie]
+|0|La fonderie. Un canal vide part du four et se divise trois fois.
+Ghost|0|La grande porte tient par un contrepoids. Il est vide.
+Angel|0|Il faut remplir le moule, devant la porte. Je tourne les vannes d'abord.
+[porte_usine]
+|0|La porte de l'atelier quatre. Un moule vide pend à ses chaînes.
+Elior|0|Il faudrait que le métal arrive jusqu'ici.
+[coulee_ratee]
+|0|Le métal déborde du mauvais côté. Une alarme se met à hurler.
+Angel|2|...Bon. Pas par là.
+Elior|1|On en parlera plus tard. On a de la visite.
+[coulee_ok]
+|0|Le moule se remplit, les chaînes se tendent, et la porte se lève.
+Ghost|3|Joli.
+Angel|3|C'est juste un canal.
+[colosse]
+|0|Au milieu de l'atelier, une machine se redresse. Elle a des mains.
+Elior|2|C'est ça qu'ils fabriquent ?
+Ghost|0|Le blindage est trop épais. Mais les cuves, au-dessus, sont pleines.
+Angel|1|Alors on l'amène dessous.
+[colosse_fin]
+|0|Le Colosse tombe à genoux. Ses mains s'ouvrent, et il ne bouge plus.
+Ghost|0|Il y a quelqu'un au bureau. Il lève les mains.
+[document]
+|0|« Ne tirez pas ! Je répare les machines, c'est tout. »
+Angel|0|Un document est arrivé ce matin.
+|0|« Personne n'arrive à le lire. L'encre change de place. »
+|0|« Alors l'officier l'a déchiré en deux. Il m'a laissé cette moitié. »
+|0|Angel prend la feuille. Elle est froide, même ici.
+Elior|0|Et l'autre moitié ?
+|0|« Au vieux centre. Il disait que quelqu'un, là-bas, saurait la lire. »

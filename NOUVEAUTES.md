@@ -2,6 +2,12 @@
 
 Une partie « ## X.Y » par version : elle devient le texte de la release.
 
+## 0.20
+- **Nouveau lieu : l'usine de Stalingrad.** Fouille le camion au bout des faubourgs : la partie continue.
+- Des presses à franchir au bon moment, et du métal en fusion à mener jusqu'au moule.
+- **Nouveau boss : le Colosse.** Attire-le sous une cuve, puis verse !
+- Les anciennes sauvegardes sont gardées.
+
 ## 0.19
 - **Nouveau lieu : les faubourgs de Stalingrad.** À la base, entre dans le bâtiment de Morozov : la partie continue.
 - Une tempête qui revient sans cesse : abrite-toi derrière un mur ou près d'un feu. Quatre barils à allumer, et un tramway à remettre en marche.

@@ -4,7 +4,7 @@ Demande de DidiKaria (24/12/2026). Comprise comme sur le jeu DS : **72 à 96 heu
 compteur de la sauvegarde (affiché sur « Continuer »). Objectif de travail : **84 heures**.
 
 ## Où on en est
-**6 zones sur 200** (0.19) : la forêt et le front, l'entrée du village, le souvenir d'été, le fleuve gelé, la base de l'armée, les faubourgs de Stalingrad. Durée réelle à mesurer avec le compteur.
+**7 zones sur 200** (0.20) : la forêt et le front, l'entrée du village, le souvenir d'été, le fleuve gelé, la base de l'armée, les faubourgs de Stalingrad, l'usine. Durée réelle à mesurer avec le compteur.
 
 ## Le calcul (PROPOSITION)
 
